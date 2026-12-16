@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Nuvra Studio — Custom web engineering, cloud architecture, and digital commerce solutions.">
+  <title>Nuvra Studio — Software Engineering &amp; Digital Products</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("nuvra-theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+        var l = localStorage.getItem("nuvra-lang");
+        if (l === "ar") {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/shared.js" defer></script>
+  <script src="js/landing.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-name" data-i18n="brandName">Nuvra Studio</span>
+      </a>
+
+      <nav class="main-nav" id="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html" aria-current="page" data-i18n="navHome">Home</a></li>
+          <li><a class="nav-link" href="#services" data-i18n="navServices">Services</a></li>
+          <li><a class="nav-link" href="#projects" data-i18n="navProjects">Projects</a></li>
+          <li><a class="nav-link" href="#contact" data-i18n="navContact">Contact</a></li>
+          <li><a class="nav-link" href="store.html" data-i18n="navStore">Store</a></li>
+          <li><a class="nav-link" href="legal.html#privacy" data-i18n="navLegal">Legal</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn-icon"
+          id="lang-toggle"
+          aria-pressed="false"
+          aria-label="Switch language to Arabic"
+          data-i18n-aria-label="langToggleAria"
+        >
+          <span data-i18n="langToggleText">العربية</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-icon"
+          id="theme-toggle"
+          aria-pressed="false"
+          aria-label="Toggle color theme"
+        >
+          <svg data-theme-icon="moon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
+          </svg>
+          <svg data-theme-icon="sun" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span class="header-action-label" data-theme-label>Dark</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-icon mobile-menu-toggle"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section reveal-section" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="badge badge-accent" data-i18n="heroBadge">Software Engineering Studio</span>
+          <h1 class="hero-title" id="hero-heading" data-i18n="heroTitle">
+            We build fast, resilient web software for growing teams.
+          </h1>
+          <p class="hero-description" data-i18n="heroDesc">
+            From high-converting storefronts to custom internal platforms, Nuvra Studio pairs clean architecture with thoughtful user experience.
+          </p>
+          <div class="hero-actions">
+            <a href="store.html" class="btn btn-primary">
+              <span data-i18n="heroPrimaryCta">Explore Live E-Store</span>
+              <svg class="icon icon-directional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#contact" class="btn btn-secondary" data-i18n="heroSecondaryCta">Start a Project</a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <span class="metric-value">99.9%</span>
+              <span class="metric-label" data-i18n="metricUptime">Production Uptime</span>
+            </div>
+            <div>
+              <span class="metric-value">40+</span>
+              <span class="metric-label" data-i18n="metricProjects">Shipped Products</span>
+            </div>
+            <div>
+              <span class="metric-value">&lt; 100ms</span>
+              <span class="metric-label" data-i18n="metricLatency">Edge Response</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <figure class="hero-image-frame">
+            <img
+              src="images/hero.webp"
+              alt="Nuvra Studio software engineers collaborating around dual monitors in a modern office"
+              data-i18n-alt="heroImageAlt"
+              class="hero-image"
+              width="1400"
+              height="933"
+            >
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section services-section reveal-section" id="services" aria-labelledby="services-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="servicesEyebrow">What We Do</span>
+          <h2 class="section-title" id="services-heading" data-i18n="servicesTitle">Engineering Services Tailored to Your Roadmap</h2>
+          <p class="section-subtitle" data-i18n="servicesSubtitle">
+            Senior product squads focused on maintainable codebases, accessibility, and measurable performance.
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card interactive-card" tabindex="0">
+            <div class="service-icon-box" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="service1Title">Web Application Engineering</h3>
+            <p class="card-text" data-i18n="service1Desc">
+              Accessible, standards-compliant interfaces and modular JavaScript architectures built for long-term scale.
+            </p>
+          </article>
+
+          <article class="card interactive-card" tabindex="0">
+            <div class="service-icon-box" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <path d="M8 21h8M12 17v4"></path>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="service2Title">E-Commerce &amp; API Integration</h3>
+            <p class="card-text" data-i18n="service2Desc">
+              Fast storefront experiences with real-time catalog filtering, resilient error recovery, and persistent cart state.
+            </p>
+          </article>
+
+          <article class="card interactive-card" tabindex="0">
+            <div class="service-icon-box" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="service3Title">Design Systems &amp; RTL Localization</h3>
+            <p class="card-text" data-i18n="service3Desc">
+              Token-driven dark and light themes paired with CSS logical properties for seamless Arabic and English layouts.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="section reveal-section" id="projects" aria-labelledby="projects-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="projectsEyebrow">Selected Work</span>
+          <h2 class="section-title" id="projects-heading" data-i18n="projectsTitle">Products Built by Our Studio</h2>
+          <p class="section-subtitle" data-i18n="projectsSubtitle">
+            Explore our live storefront demo or preview upcoming studio releases currently in development.
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <a href="store.html" class="card interactive-card project-card">
+            <div class="project-card-top">
+              <span class="badge badge-success" data-i18n="project1Badge">Live Now</span>
+            </div>
+            <div>
+              <h3 class="card-title" data-i18n="project1Title">E-Store</h3>
+              <p class="card-text" data-i18n="project1Desc">
+                Interactive catalog powered by Fake Store API with debounced search, price sorting, grid/list views, and persistent cart.
+              </p>
+            </div>
+            <span class="project-card-link">
+              <span data-i18n="project1Action">Open Storefront</span>
+              <svg class="icon icon-directional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </span>
+          </a>
+
+          <article
+            class="card project-card project-card--disabled"
+            aria-disabled="true"
+            tabindex="0"
+            data-disabled-project
+          >
+            <span class="project-tooltip" role="tooltip" data-i18n="unavailableTooltip">Unavailable</span>
+            <div class="project-card-top">
+              <span class="badge badge-muted" data-i18n="comingSoonBadge">Coming soon</span>
+            </div>
+            <div>
+              <h3 class="card-title" data-i18n="project2Title">CloudPulse Telemetry</h3>
+              <p class="card-text" data-i18n="project2Desc">
+                Real-time API latency monitoring and incident timeline workspace for distributed engineering teams.
+              </p>
+            </div>
+            <span class="project-card-link" aria-hidden="true" data-i18n="comingSoonBadge">Coming soon</span>
+          </article>
+
+          <article
+            class="card project-card project-card--disabled"
+            aria-disabled="true"
+            tabindex="0"
+            data-disabled-project
+          >
+            <span class="project-tooltip" role="tooltip" data-i18n="unavailableTooltip">Unavailable</span>
+            <div class="project-card-top">
+              <span class="badge badge-muted" data-i18n="comingSoonBadge">Coming soon</span>
+            </div>
+            <div>
+              <h3 class="card-title" data-i18n="project3Title">LedgerFlow Billing</h3>
+              <p class="card-text" data-i18n="project3Desc">
+                Multi-currency invoicing and usage-based metering SDK designed for B2B SaaS startups.
+              </p>
+            </div>
+            <span class="project-card-link" aria-hidden="true" data-i18n="comingSoonBadge">Coming soon</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section services-section reveal-section" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" data-i18n="contactEyebrow">Get in Touch</span>
+          <h2 class="section-title" id="contact-heading" data-i18n="contactTitle">Let's Build Something Reliable</h2>
+          <p class="section-subtitle" data-i18n="contactSubtitle">
+            Tell us about your software goals and our engineering leads will reply within one business day.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-list">
+            <div class="contact-info-item">
+              <span class="contact-info-label" data-i18n="contactEmailLabel">Email</span>
+              <span class="contact-info-value">hello@nuvrastudio.dev</span>
+            </div>
+            <div class="contact-info-item">
+              <span class="contact-info-label" data-i18n="contactLocationLabel">Studio</span>
+              <span class="contact-info-value" data-i18n="contactLocationValue">Amman &amp; Remote Worldwide</span>
+            </div>
+            <div class="contact-info-item">
+              <span class="contact-info-label" data-i18n="contactHoursLabel">Availability</span>
+              <span class="contact-info-value" data-i18n="contactHoursValue">Sunday – Thursday, 9:00 AM – 6:00 PM</span>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form">
+            <div class="form-field">
+              <label class="form-label" for="contact-name" data-i18n="formNameLabel">Your Name</label>
+              <input
+                class="form-control"
+                id="contact-name"
+                name="name"
+                type="text"
+                required
+                placeholder="Layla Hassan"
+                data-i18n-placeholder="formNamePlaceholder"
+              >
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="contact-email" data-i18n="formEmailLabel">Work Email</label>
+              <input
+                class="form-control"
+                id="contact-email"
+                name="email"
+                type="email"
+                required
+                placeholder="layla@company.com"
+                data-i18n-placeholder="formEmailPlaceholder"
+              >
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="contact-message" data-i18n="formMessageLabel">Project Brief</label>
+              <textarea
+                class="form-control"
+                id="contact-message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Tell us about your timeline and goals..."
+                data-i18n-placeholder="formMessagePlaceholder"
+              ></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="formSubmit">Send Message</button>
+            <p class="form-status" id="contact-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span class="brand-name" data-i18n="brandName">Nuvra Studio</span>
+        </a>
+        <p class="footer-tagline" data-i18n="footerTagline">Engineering reliable web platforms, developer tools, and digital commerce.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="navHome">Home</a></li>
+          <li><a href="store.html" data-i18n="navStore">Store</a></li>
+          <li><a href="legal.html#privacy" data-i18n="navPrivacy">Privacy Policy</a></li>
+          <li><a href="legal.html#terms" data-i18n="navTerms">Terms and Conditions</a></li>
+        </ul>
+      </nav>
+      <p class="footer-copy" data-i18n="footerCopy">© 2026 Nuvra Studio. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
