@@ -52,8 +52,6 @@
       project3Title: "LedgerFlow Billing",
       project3Desc:
         "Multi-currency invoicing and usage-based metering SDK designed for B2B SaaS startups.",
-      storePreviewTitle: "Interactive E-Store Preview",
-      storePreviewOpen: "Open Full Store",
       contactEyebrow: "Get in Touch",
       contactTitle: "Let's Build Something Reliable",
       contactSubtitle:
@@ -116,8 +114,6 @@
       project3Title: "LedgerFlow للفوترة",
       project3Desc:
         "حزمة برمجية للفوترة متعددة العملات والقياس حسب الاستخدام لشركات البرمجيات.",
-      storePreviewTitle: "معاينة تفاعلية للمتجر الإلكتروني",
-      storePreviewOpen: "افتح المتجر بالكامل",
       contactEyebrow: "تواصل معنا",
       contactTitle: "لنبني منتجًا يعتمد عليه",
       contactSubtitle:
