@@ -47,8 +47,8 @@
     const moonIcon = toggleBtn.querySelector("[data-theme-icon='moon']");
     const label = toggleBtn.querySelector("[data-theme-label]");
 
-    if (sunIcon) sunIcon.hidden = !isDark;
-    if (moonIcon) moonIcon.hidden = isDark;
+    if (sunIcon) sunIcon.toggleAttribute("hidden", !isDark);
+    if (moonIcon) moonIcon.toggleAttribute("hidden", isDark);
 
     if (label) {
       const lang = document.documentElement.lang === "ar" ? "ar" : "en";
