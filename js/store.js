@@ -1,0 +1,762 @@
+/* ==========================================================================
+   Nuvra Studio — E-Store Logic (Fake Store API)
+   Safe DOM construction, debounced search, filter -> search -> sort -> paginate
+   pipeline, grid/list single-class toggle, <dialog> modals, persistent cart.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const API_BASE = "https://fakestoreapi.com";
+  const PRODUCTS_URL = API_BASE + "/products";
+  const CATEGORIES_URL = API_BASE + "/products/categories";
+  const PAGE_SIZE = 8;
+  const SEARCH_DEBOUNCE_MS = 300;
+  const CART_STORAGE_KEY = "nuvra-store-cart";
+  const VIEW_STORAGE_KEY = "nuvra-store-view";
+
+  const state = {
+    products: [],
+    categories: [],
+    selectedCategory: "all",
+    searchQuery: "",
+    sortOrder: "default",
+    currentPage: 1,
+    viewMode: "grid",
+    cart: [],
+    isLoading: true,
+    hasError: false
+  };
+
+  const els = {};
+  const modalReturnFocus = new WeakMap();
+
+  function formatPrice(amount) {
+    return "$" + Number(amount).toFixed(2);
+  }
+
+  function createEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  function debounce(fn, delayMs) {
+    let timerId = null;
+    return function debounced() {
+      const args = arguments;
+      const ctx = this;
+      window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => fn.apply(ctx, args), delayMs);
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     Storage: Cart & View Mode
+     ------------------------------------------------------------------------ */
+
+  function loadCartFromStorage() {
+    const raw = window.NuvraShared.getStorageItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCartToStorage() {
+    window.NuvraShared.setStorageItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(state.cart)
+    );
+  }
+
+  function loadViewModeFromStorage() {
+    const saved = window.NuvraShared.getStorageItem(VIEW_STORAGE_KEY);
+    return saved === "list" ? "list" : "grid";
+  }
+
+  function applyViewMode(mode, persist) {
+    state.viewMode = mode === "list" ? "list" : "grid";
+    const isList = state.viewMode === "list";
+
+    els.productsContainer.classList.toggle("is-list-view", isList);
+    els.gridViewBtn.setAttribute("aria-pressed", String(!isList));
+    els.listViewBtn.setAttribute("aria-pressed", String(isList));
+
+    if (persist) {
+      window.NuvraShared.setStorageItem(VIEW_STORAGE_KEY, state.viewMode);
+      console.info("[store] view mode =", state.viewMode);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Modal Helpers (<dialog> with showModal, backdrop close, focus restore)
+     ------------------------------------------------------------------------ */
+
+  function openDialog(dialogEl, triggerEl) {
+    if (!dialogEl || dialogEl.open) return;
+    if (triggerEl instanceof HTMLElement) {
+      modalReturnFocus.set(dialogEl, triggerEl);
+    }
+    document.body.classList.add("modal-open");
+    dialogEl.showModal();
+  }
+
+  function setupDialog(dialogEl, closeBtn) {
+    if (!dialogEl) return;
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => dialogEl.close());
+    }
+
+    // Close when clicking the backdrop (outside the dialog's inner box)
+    dialogEl.addEventListener("click", (event) => {
+      if (event.target === dialogEl) {
+        dialogEl.close();
+      }
+    });
+
+    dialogEl.addEventListener("close", () => {
+      if (!document.querySelector("dialog[open]")) {
+        document.body.classList.remove("modal-open");
+      }
+      const returnTarget = modalReturnFocus.get(dialogEl);
+      if (returnTarget && document.contains(returnTarget)) {
+        returnTarget.focus();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Loading Skeletons, Error State, Empty State
+     ------------------------------------------------------------------------ */
+
+  function renderCategorySkeletons() {
+    els.categoryBar.replaceChildren();
+    for (let i = 0; i < 5; i += 1) {
+      els.categoryBar.appendChild(
+        createEl("div", "skeleton-shimmer skeleton-pill")
+      );
+    }
+  }
+
+  function renderProductSkeletons() {
+    els.productsContainer.replaceChildren();
+    els.stateRegion.replaceChildren();
+    els.pagination.hidden = true;
+    els.resultsSummary.textContent = "Loading products...";
+
+    for (let i = 0; i < PAGE_SIZE; i += 1) {
+      const card = createEl("div", "skeleton-card");
+      card.setAttribute("aria-hidden", "true");
+      card.appendChild(createEl("div", "skeleton-shimmer skeleton-media"));
+
+      const body = createEl("div", "skeleton-body");
+      body.appendChild(createEl("div", "skeleton-shimmer skeleton-line skeleton-line--short"));
+      body.appendChild(createEl("div", "skeleton-shimmer skeleton-line skeleton-line--title"));
+      body.appendChild(createEl("div", "skeleton-shimmer skeleton-line"));
+
+      const footer = createEl("div", "skeleton-footer");
+      footer.appendChild(createEl("div", "skeleton-shimmer skeleton-price"));
+      footer.appendChild(createEl("div", "skeleton-shimmer skeleton-btn"));
+
+      body.appendChild(footer);
+      card.appendChild(body);
+      els.productsContainer.appendChild(card);
+    }
+  }
+
+  function renderErrorState() {
+    els.productsContainer.replaceChildren();
+    els.categoryBar.replaceChildren();
+    els.pagination.hidden = true;
+    els.resultsSummary.textContent = "Unable to load catalog";
+
+    const panel = createEl("div", "state-panel");
+    panel.appendChild(createEl("h2", "state-panel-title", "Could not load products"));
+    panel.appendChild(
+      createEl(
+        "p",
+        "state-panel-text",
+        "The Fake Store API request failed. Please check your connection and try again."
+      )
+    );
+
+    const retryBtn = createEl("button", "btn btn-primary", "Try again");
+    retryBtn.type = "button";
+    retryBtn.addEventListener("click", () => {
+      console.info("[store] retrying API fetch");
+      fetchCatalog();
+    });
+
+    panel.appendChild(retryBtn);
+    els.stateRegion.replaceChildren(panel);
+  }
+
+  function renderEmptyState() {
+    els.productsContainer.replaceChildren();
+    els.pagination.hidden = true;
+
+    const trimmed = state.searchQuery.trim();
+    const titleText = trimmed
+      ? 'No products match "' + trimmed + '"'
+      : "No products match the selected filters";
+
+    const panel = createEl("div", "state-panel");
+    panel.appendChild(createEl("h2", "state-panel-title", titleText));
+    panel.appendChild(
+      createEl(
+        "p",
+        "state-panel-text",
+        "Try clearing your search query or switching back to all categories."
+      )
+    );
+
+    const clearBtn = createEl("button", "btn btn-primary", "Clear filters");
+    clearBtn.type = "button";
+    clearBtn.addEventListener("click", resetFilters);
+
+    panel.appendChild(clearBtn);
+    els.stateRegion.replaceChildren(panel);
+  }
+
+  function resetFilters() {
+    state.selectedCategory = "all";
+    state.searchQuery = "";
+    state.sortOrder = "default";
+    state.currentPage = 1;
+
+    els.searchInput.value = "";
+    els.sortSelect.value = "default";
+    renderCategoryPills();
+    renderCatalog();
+    console.info("[filter] cleared all filters");
+  }
+
+  /* ------------------------------------------------------------------------
+     Pipeline: Filter -> Search -> Sort -> Paginate
+     ------------------------------------------------------------------------ */
+
+  function getProcessedProducts() {
+    // 1. Filter by category
+    let result =
+      state.selectedCategory === "all"
+        ? state.products.slice()
+        : state.products.filter(
+            (item) => item.category === state.selectedCategory
+          );
+
+    // 2. Search in product titles
+    const query = state.searchQuery.trim().toLowerCase();
+    if (query) {
+      result = result.filter((item) =>
+        item.title.toLowerCase().includes(query)
+      );
+    }
+
+    // 3. Sort by price
+    if (state.sortOrder === "price-asc") {
+      result.sort((a, b) => a.price - b.price);
+    } else if (state.sortOrder === "price-desc") {
+      result.sort((a, b) => b.price - a.price);
+    }
+
+    return result;
+  }
+
+  function renderCategoryPills() {
+    els.categoryBar.replaceChildren();
+    const allOptions = ["all"].concat(state.categories);
+
+    allOptions.forEach((category) => {
+      const label = category === "all" ? "All" : category;
+      const btn = createEl("button", "category-pill", label);
+      btn.type = "button";
+      btn.setAttribute(
+        "aria-pressed",
+        String(state.selectedCategory === category)
+      );
+
+      btn.addEventListener("click", () => {
+        if (state.selectedCategory === category) return;
+        state.selectedCategory = category;
+        state.currentPage = 1;
+        console.info("[filter] category =", category);
+        renderCategoryPills();
+        renderCatalog();
+      });
+
+      els.categoryBar.appendChild(btn);
+    });
+  }
+
+  function triggerAddToCartFeedback(buttonEl) {
+    if (!buttonEl || buttonEl.dataset.busy === "true") return;
+    buttonEl.dataset.busy = "true";
+    buttonEl.disabled = true;
+    buttonEl.textContent = "Adding...";
+
+    window.setTimeout(() => {
+      buttonEl.textContent = "Added ✓";
+      buttonEl.disabled = false;
+
+      window.setTimeout(() => {
+        buttonEl.textContent = "Add to cart";
+        delete buttonEl.dataset.busy;
+      }, 900);
+    }, 180);
+  }
+
+  function buildProductCard(product) {
+    const card = createEl("article", "product-card");
+
+    const mediaBtn = createEl("button", "product-media-btn");
+    mediaBtn.type = "button";
+    mediaBtn.setAttribute("aria-label", "View details for " + product.title);
+    const img = createEl("img", "product-image");
+    img.src = product.image;
+    img.alt = product.title;
+    img.loading = "lazy";
+    mediaBtn.appendChild(img);
+    mediaBtn.addEventListener("click", () => openProductModal(product, mediaBtn));
+
+    const body = createEl("div", "product-body");
+    body.appendChild(createEl("span", "product-category", product.category));
+
+    const titleBtn = createEl("button", "product-title-btn");
+    titleBtn.type = "button";
+    titleBtn.appendChild(createEl("h2", "product-title", product.title));
+    titleBtn.addEventListener("click", () => openProductModal(product, titleBtn));
+    body.appendChild(titleBtn);
+
+    body.appendChild(
+      createEl("p", "product-description", product.description)
+    );
+
+    const footer = createEl("div", "product-footer");
+    footer.appendChild(
+      createEl("span", "product-price", formatPrice(product.price))
+    );
+
+    const actions = createEl("div", "product-actions");
+    const addBtn = createEl("button", "btn btn-primary btn-sm", "Add to cart");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", () => {
+      addToCart(product);
+      triggerAddToCartFeedback(addBtn);
+    });
+    actions.appendChild(addBtn);
+    footer.appendChild(actions);
+
+    body.appendChild(footer);
+    card.appendChild(mediaBtn);
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderPagination(totalItems, totalPages) {
+    if (totalItems <= PAGE_SIZE) {
+      els.pagination.hidden = true;
+      return;
+    }
+
+    els.pagination.hidden = false;
+    els.prevPageBtn.disabled = state.currentPage <= 1;
+    els.nextPageBtn.disabled = state.currentPage >= totalPages;
+
+    els.pageNumbers.replaceChildren();
+    for (let page = 1; page <= totalPages; page += 1) {
+      const pageBtn = createEl("button", "page-btn", String(page));
+      pageBtn.type = "button";
+      if (page === state.currentPage) {
+        pageBtn.setAttribute("aria-current", "page");
+      }
+      pageBtn.addEventListener("click", () => {
+        if (state.currentPage === page) return;
+        state.currentPage = page;
+        renderCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      els.pageNumbers.appendChild(pageBtn);
+    }
+  }
+
+  function renderCatalog() {
+    if (state.isLoading) {
+      renderProductSkeletons();
+      return;
+    }
+    if (state.hasError) {
+      renderErrorState();
+      return;
+    }
+
+    const processed = getProcessedProducts();
+    const totalItems = processed.length;
+
+    if (totalItems === 0) {
+      els.resultsSummary.textContent = "Showing 0 of 0";
+      renderEmptyState();
+      return;
+    }
+
+    // 4. Paginate (8 items per page)
+    const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+    if (state.currentPage > totalPages) {
+      state.currentPage = totalPages;
+    }
+
+    const startIndex = (state.currentPage - 1) * PAGE_SIZE;
+    const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
+    const pageItems = processed.slice(startIndex, endIndex);
+
+    els.stateRegion.replaceChildren();
+    els.resultsSummary.textContent =
+      "Showing " + (startIndex + 1) + "–" + endIndex + " of " + totalItems;
+
+    const fragment = document.createDocumentFragment();
+    pageItems.forEach((product) => {
+      fragment.appendChild(buildProductCard(product));
+    });
+    els.productsContainer.replaceChildren(fragment);
+
+    renderPagination(totalItems, totalPages);
+  }
+
+  /* ------------------------------------------------------------------------
+     Product Details Modal
+     ------------------------------------------------------------------------ */
+
+  function openProductModal(product, triggerEl) {
+    els.productDialogTitle.textContent = "Product Details";
+
+    const grid = createEl("div", "product-modal-grid");
+    const stage = createEl("div", "product-modal-stage");
+    const img = createEl("img", "product-modal-img");
+    img.src = product.image;
+    img.alt = product.title;
+    stage.appendChild(img);
+
+    const info = createEl("div", "product-modal-info");
+    info.appendChild(createEl("span", "product-category", product.category));
+    info.appendChild(createEl("h3", "card-title", product.title));
+    info.appendChild(
+      createEl("p", "product-modal-price", formatPrice(product.price))
+    );
+    info.appendChild(createEl("p", "product-modal-desc", product.description));
+
+    const addBtn = createEl("button", "btn btn-primary", "Add to cart");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", () => {
+      addToCart(product);
+      triggerAddToCartFeedback(addBtn);
+    });
+    info.appendChild(addBtn);
+
+    grid.appendChild(stage);
+    grid.appendChild(info);
+    els.productDialogBody.replaceChildren(grid);
+
+    openDialog(els.productDialog, triggerEl);
+  }
+
+  /* ------------------------------------------------------------------------
+     Cart State & Cart Modal
+     ------------------------------------------------------------------------ */
+
+  function getCartCount() {
+    return state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  }
+
+  function getCartTotal() {
+    return state.cart.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+  }
+
+  function updateCartBadge(animate) {
+    const count = getCartCount();
+    els.cartCount.textContent = String(count);
+
+    if (animate) {
+      els.cartCount.classList.remove("is-bouncing");
+      void els.cartCount.offsetWidth;
+      els.cartCount.classList.add("is-bouncing");
+    }
+  }
+
+  function addToCart(product) {
+    const existing = state.cart.find((item) => item.id === product.id);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      state.cart.push({
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        image: product.image,
+        quantity: 1
+      });
+    }
+
+    saveCartToStorage();
+    updateCartBadge(true);
+    console.info("[cart] added product", product.id);
+
+    if (els.cartDialog.open) {
+      renderCartModal();
+    }
+  }
+
+  function updateCartItemQuantity(productId, delta) {
+    const index = state.cart.findIndex((item) => item.id === productId);
+    if (index === -1) return;
+
+    state.cart[index].quantity += delta;
+    if (state.cart[index].quantity <= 0) {
+      state.cart.splice(index, 1);
+      console.info("[cart] removed product", productId);
+    } else {
+      console.info(
+        "[cart] updated product",
+        productId,
+        "qty =",
+        state.cart[index].quantity
+      );
+    }
+
+    saveCartToStorage();
+    updateCartBadge(false);
+    renderCartModal();
+  }
+
+  function removeFromCart(productId) {
+    state.cart = state.cart.filter((item) => item.id !== productId);
+    saveCartToStorage();
+    updateCartBadge(false);
+    console.info("[cart] removed product", productId);
+    renderCartModal();
+  }
+
+  function renderCartModal() {
+    els.cartTotalValue.textContent = formatPrice(getCartTotal());
+    els.clearCartBtn.disabled = state.cart.length === 0;
+
+    if (state.cart.length === 0) {
+      const empty = createEl("div", "state-panel");
+      empty.appendChild(createEl("h3", "state-panel-title", "Your cart is empty"));
+      empty.appendChild(
+        createEl(
+          "p",
+          "state-panel-text",
+          "Add products from the storefront to see them here."
+        )
+      );
+      els.cartDialogBody.replaceChildren(empty);
+      return;
+    }
+
+    const list = createEl("ul", "cart-items");
+
+    state.cart.forEach((item) => {
+      const li = createEl("li", "cart-item");
+
+      const imgWrap = createEl("div", "cart-item-img-wrap");
+      const img = createEl("img", "cart-item-img");
+      img.src = item.image;
+      img.alt = item.title;
+      imgWrap.appendChild(img);
+
+      const details = createEl("div", "cart-item-details");
+      details.appendChild(createEl("span", "cart-item-title", item.title));
+      details.appendChild(
+        createEl(
+          "span",
+          "cart-item-price",
+          formatPrice(item.price) + " × " + item.quantity
+        )
+      );
+
+      const controls = createEl("div", "cart-item-controls");
+
+      const decBtn = createEl("button", "qty-btn", "−");
+      decBtn.type = "button";
+      decBtn.setAttribute("aria-label", "Decrease quantity for " + item.title);
+      decBtn.addEventListener("click", () => updateCartItemQuantity(item.id, -1));
+
+      const qtyVal = createEl("span", "qty-value", String(item.quantity));
+
+      const incBtn = createEl("button", "qty-btn", "+");
+      incBtn.type = "button";
+      incBtn.setAttribute("aria-label", "Increase quantity for " + item.title);
+      incBtn.addEventListener("click", () => updateCartItemQuantity(item.id, 1));
+
+      const removeBtn = createEl("button", "cart-remove-btn", "Remove");
+      removeBtn.type = "button";
+      removeBtn.setAttribute("aria-label", "Remove " + item.title + " from cart");
+      removeBtn.addEventListener("click", () => removeFromCart(item.id));
+
+      controls.appendChild(decBtn);
+      controls.appendChild(qtyVal);
+      controls.appendChild(incBtn);
+      controls.appendChild(removeBtn);
+
+      li.appendChild(imgWrap);
+      li.appendChild(details);
+      li.appendChild(controls);
+      list.appendChild(li);
+    });
+
+    els.cartDialogBody.replaceChildren(list);
+  }
+
+  /* ------------------------------------------------------------------------
+     API Fetch (Single Request Each for Products & Categories)
+     ------------------------------------------------------------------------ */
+
+  async function fetchJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("Request failed with status " + response.status);
+    }
+    return response.json();
+  }
+
+  async function fetchCatalog() {
+    state.isLoading = true;
+    state.hasError = false;
+    renderCategorySkeletons();
+    renderProductSkeletons();
+
+    try {
+      const [products, categories] = await Promise.all([
+        fetchJson(PRODUCTS_URL),
+        fetchJson(CATEGORIES_URL)
+      ]);
+
+      state.products = Array.isArray(products) ? products : [];
+      state.categories = Array.isArray(categories) ? categories : [];
+      state.isLoading = false;
+
+      console.info(
+        "[store] loaded",
+        state.products.length,
+        "products across",
+        state.categories.length,
+        "categories"
+      );
+
+      renderCategoryPills();
+      renderCatalog();
+    } catch (error) {
+      state.isLoading = false;
+      state.hasError = true;
+      console.warn("[store] failed to fetch catalog:", error.message);
+      renderErrorState();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Initialization
+     ------------------------------------------------------------------------ */
+
+  function cacheElements() {
+    els.searchInput = document.getElementById("search-input");
+    els.sortSelect = document.getElementById("sort-select");
+    els.gridViewBtn = document.getElementById("grid-view-btn");
+    els.listViewBtn = document.getElementById("list-view-btn");
+    els.categoryBar = document.getElementById("category-bar");
+    els.resultsSummary = document.getElementById("results-summary");
+    els.stateRegion = document.getElementById("store-state-region");
+    els.productsContainer = document.getElementById("products-container");
+    els.pagination = document.getElementById("pagination");
+    els.prevPageBtn = document.getElementById("prev-page-btn");
+    els.nextPageBtn = document.getElementById("next-page-btn");
+    els.pageNumbers = document.getElementById("page-numbers");
+
+    els.productDialog = document.getElementById("product-dialog");
+    els.productDialogTitle = document.getElementById("product-dialog-title");
+    els.productDialogBody = document.getElementById("product-dialog-body");
+    els.closeProductDialog = document.getElementById("close-product-dialog");
+
+    els.cartTrigger = document.getElementById("cart-trigger");
+    els.cartCount = document.getElementById("cart-count");
+    els.cartDialog = document.getElementById("cart-dialog");
+    els.cartDialogBody = document.getElementById("cart-dialog-body");
+    els.cartTotalValue = document.getElementById("cart-total-value");
+    els.closeCartDialog = document.getElementById("close-cart-dialog");
+    els.clearCartBtn = document.getElementById("clear-cart-btn");
+  }
+
+  function bindEvents() {
+    const runDebouncedSearch = debounce((value) => {
+      state.searchQuery = value;
+      state.currentPage = 1;
+      console.info('[search] running for "' + value.trim() + '"');
+      renderCatalog();
+    }, SEARCH_DEBOUNCE_MS);
+
+    els.searchInput.addEventListener("input", (event) => {
+      runDebouncedSearch(event.target.value);
+    });
+
+    els.sortSelect.addEventListener("change", (event) => {
+      state.sortOrder = event.target.value;
+      state.currentPage = 1;
+      console.info("[sort] order =", state.sortOrder);
+      renderCatalog();
+    });
+
+    els.gridViewBtn.addEventListener("click", () => applyViewMode("grid", true));
+    els.listViewBtn.addEventListener("click", () => applyViewMode("list", true));
+
+    els.prevPageBtn.addEventListener("click", () => {
+      if (state.currentPage > 1) {
+        state.currentPage -= 1;
+        renderCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    els.nextPageBtn.addEventListener("click", () => {
+      const totalPages = Math.ceil(getProcessedProducts().length / PAGE_SIZE);
+      if (state.currentPage < totalPages) {
+        state.currentPage += 1;
+        renderCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    setupDialog(els.productDialog, els.closeProductDialog);
+    setupDialog(els.cartDialog, els.closeCartDialog);
+
+    els.cartTrigger.addEventListener("click", () => {
+      renderCartModal();
+      openDialog(els.cartDialog, els.cartTrigger);
+    });
+
+    els.clearCartBtn.addEventListener("click", () => {
+      state.cart = [];
+      saveCartToStorage();
+      updateCartBadge(false);
+      console.info("[cart] cleared");
+      renderCartModal();
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    cacheElements();
+    state.cart = loadCartFromStorage();
+    updateCartBadge(false);
+    applyViewMode(loadViewModeFromStorage(), false);
+    bindEvents();
+    fetchCatalog();
+  });
+})();
