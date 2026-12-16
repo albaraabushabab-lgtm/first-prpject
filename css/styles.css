@@ -523,7 +523,7 @@ ol {
   100% { transform: scale(1); }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 900px) {
   .mobile-menu-toggle {
     display: inline-flex;
   }
