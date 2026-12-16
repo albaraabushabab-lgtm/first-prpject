@@ -304,13 +304,114 @@
 
     window.setTimeout(() => {
       buttonEl.textContent = "Added ✓";
+      buttonEl.classList.add("btn-added-pop");
       buttonEl.disabled = false;
 
       window.setTimeout(() => {
+        buttonEl.classList.remove("btn-added-pop");
         buttonEl.textContent = "Add to cart";
         delete buttonEl.dataset.busy;
-      }, 900);
+      }, 950);
     }, 180);
+  }
+
+  function animateFlyToCart(sourceImgEl) {
+    if (
+      !sourceImgEl ||
+      !els.cartTrigger ||
+      typeof Element.prototype.animate !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const sourceRect = sourceImgEl.getBoundingClientRect();
+    const targetRect = els.cartTrigger.getBoundingClientRect();
+    if (!sourceRect.width || !sourceRect.height || !targetRect.width) {
+      return;
+    }
+
+    const ghost = document.createElement("img");
+    ghost.src = sourceImgEl.src;
+    ghost.alt = "";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.className = "fly-to-cart-ghost";
+    ghost.style.left = sourceRect.left + "px";
+    ghost.style.top = sourceRect.top + "px";
+    ghost.style.width = sourceRect.width + "px";
+    ghost.style.height = sourceRect.height + "px";
+
+    const host =
+      els.productDialog && els.productDialog.open
+        ? els.productDialog
+        : document.body;
+    host.appendChild(ghost);
+
+    const endSize = 28;
+    const dx =
+      targetRect.left +
+      targetRect.width / 2 -
+      (sourceRect.left + sourceRect.width / 2);
+    const dy =
+      targetRect.top +
+      targetRect.height / 2 -
+      (sourceRect.top + sourceRect.height / 2);
+    const scaleEnd = endSize / Math.max(sourceRect.width, sourceRect.height);
+
+    const anim = ghost.animate(
+      [
+        {
+          transform: "translate(0px, 0px) scale(1)",
+          opacity: 0.95
+        },
+        {
+          transform:
+            "translate(" +
+            dx * 0.55 +
+            "px, " +
+            (dy * 0.55 - 40) +
+            "px) scale(0.55)",
+          opacity: 0.9,
+          offset: 0.55
+        },
+        {
+          transform:
+            "translate(" + dx + "px, " + dy + "px) scale(" + scaleEnd + ")",
+          opacity: 0.15
+        }
+      ],
+      {
+        duration: 500,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards"
+      }
+    );
+
+    const cleanup = () => {
+      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    };
+    anim.addEventListener("finish", cleanup);
+    anim.addEventListener("cancel", cleanup);
+  }
+
+  let toastTimerId = null;
+
+  function showCartToast(productTitle) {
+    if (!els.cartToast) {
+      const toast = createEl("div", "cart-toast");
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+      els.cartToast = toast;
+    }
+
+    els.cartToast.textContent = "Added to cart: " + productTitle;
+    els.cartToast.classList.add("is-visible");
+
+    window.clearTimeout(toastTimerId);
+    toastTimerId = window.setTimeout(() => {
+      els.cartToast.classList.remove("is-visible");
+    }, 2200);
   }
 
   function buildProductCard(product) {
@@ -348,7 +449,7 @@
     const addBtn = createEl("button", "btn btn-primary btn-sm", "Add to cart");
     addBtn.type = "button";
     addBtn.addEventListener("click", () => {
-      addToCart(product);
+      addToCart(product, img);
       triggerAddToCartFeedback(addBtn);
     });
     actions.appendChild(addBtn);
@@ -454,7 +555,7 @@
     const addBtn = createEl("button", "btn btn-primary", "Add to cart");
     addBtn.type = "button";
     addBtn.addEventListener("click", () => {
-      addToCart(product);
+      addToCart(product, img);
       triggerAddToCartFeedback(addBtn);
     });
     info.appendChild(addBtn);
@@ -487,12 +588,14 @@
 
     if (animate) {
       els.cartCount.classList.remove("is-bouncing");
+      els.cartTrigger.classList.remove("is-cart-pulsing");
       void els.cartCount.offsetWidth;
       els.cartCount.classList.add("is-bouncing");
+      els.cartTrigger.classList.add("is-cart-pulsing");
     }
   }
 
-  function addToCart(product) {
+  function addToCart(product, sourceImgEl) {
     const existing = state.cart.find((item) => item.id === product.id);
     if (existing) {
       existing.quantity += 1;
@@ -507,7 +610,9 @@
     }
 
     saveCartToStorage();
+    animateFlyToCart(sourceImgEl);
     updateCartBadge(true);
+    showCartToast(product.title);
     console.info("[cart] added product", product.id);
 
     if (els.cartDialog.open) {
