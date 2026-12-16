@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  const THEME_STORAGE_KEY = "Bara Tech-theme";
-  const LANG_STORAGE_KEY = "Bara Tech-lang";
+  const THEME_STORAGE_KEY = "bara-tech-theme";
+  const LANG_STORAGE_KEY = "bara-tech-lang";
 
   function getStorageItem(key) {
     try {
@@ -230,7 +230,7 @@
     initMobileNav();
   });
 
-  window.Bara TechShared = {
+  window.BaraTechShared = {
     getStorageItem,
     setStorageItem,
     getSavedLang,

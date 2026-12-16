@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nuvra Studio — E-Store Logic (Fake Store API)
+   Bara Tech — E-Store Logic (Fake Store API)
    Safe DOM construction, debounced search, filter -> search -> sort -> paginate
    pipeline, grid/list single-class toggle, <dialog> modals, persistent cart.
    ========================================================================== */
@@ -12,8 +12,8 @@
   const CATEGORIES_URL = API_BASE + "/products/categories";
   const PAGE_SIZE = 8;
   const SEARCH_DEBOUNCE_MS = 300;
-  const CART_STORAGE_KEY = "nuvra-store-cart";
-  const VIEW_STORAGE_KEY = "nuvra-store-view";
+  const CART_STORAGE_KEY = "bara-tech-store-cart";
+  const VIEW_STORAGE_KEY = "bara-tech-store-view";
 
   const state = {
     products: [],
@@ -59,7 +59,7 @@
      ------------------------------------------------------------------------ */
 
   function loadCartFromStorage() {
-    const raw = window.NuvraShared.getStorageItem(CART_STORAGE_KEY);
+    const raw = window.BaraTechShared.getStorageItem(CART_STORAGE_KEY);
     if (!raw) return [];
     try {
       const parsed = JSON.parse(raw);
@@ -70,14 +70,14 @@
   }
 
   function saveCartToStorage() {
-    window.NuvraShared.setStorageItem(
+    window.BaraTechShared.setStorageItem(
       CART_STORAGE_KEY,
       JSON.stringify(state.cart)
     );
   }
 
   function loadViewModeFromStorage() {
-    const saved = window.NuvraShared.getStorageItem(VIEW_STORAGE_KEY);
+    const saved = window.BaraTechShared.getStorageItem(VIEW_STORAGE_KEY);
     return saved === "list" ? "list" : "grid";
   }
 
@@ -90,7 +90,7 @@
     els.listViewBtn.setAttribute("aria-pressed", String(isList));
 
     if (persist) {
-      window.NuvraShared.setStorageItem(VIEW_STORAGE_KEY, state.viewMode);
+      window.BaraTechShared.setStorageItem(VIEW_STORAGE_KEY, state.viewMode);
       console.info("[store] view mode =", state.viewMode);
     }
   }

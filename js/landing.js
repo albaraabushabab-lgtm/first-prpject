@@ -178,6 +178,7 @@
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    // Default is visible (CSS). Only opt-in to hide+animate when safe.
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       sections.forEach((section) => section.classList.add("is-visible"));
       return;
@@ -192,10 +193,19 @@
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
     );
 
-    sections.forEach((section) => observer.observe(section));
+    sections.forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+      if (inView) {
+        section.classList.add("is-visible");
+      } else {
+        section.classList.add("will-reveal");
+        observer.observe(section);
+      }
+    });
   }
 
   function initDisabledProjectCards() {
@@ -241,7 +251,7 @@
   }
 
   function applyLandingTranslations(lang) {
-    window.Bara TechShared.applyPageLanguage(lang, LANDING_TRANSLATIONS);
+    window.BaraTechShared.applyPageLanguage(lang, LANDING_TRANSLATIONS);
     const dict = LANDING_TRANSLATIONS[lang === "ar" ? "ar" : "en"];
     document.querySelectorAll("[data-i18n-alt]").forEach((img) => {
       const key = img.getAttribute("data-i18n-alt");
@@ -252,7 +262,7 @@
   }
 
   function initLanguageToggle() {
-    const savedLang = window.Bara TechShared.getSavedLang();
+    const savedLang = window.BaraTechShared.getSavedLang();
     applyLandingTranslations(savedLang);
 
     const langBtn = document.getElementById("lang-toggle");

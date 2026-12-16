@@ -685,19 +685,20 @@ main {
   font-size: 1.0625rem;
 }
 
-.reveal-section {
+/* Reveal on scroll (one-time). Content stays visible by default if JS fails. */
+.reveal-section.will-reveal {
   opacity: 0;
   transform: translateY(1.5rem);
   transition: opacity var(--transition-slow), transform var(--transition-slow);
 }
 
-.reveal-section.is-visible {
+.reveal-section.will-reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-section {
+  .reveal-section.will-reveal {
     opacity: 1;
     transform: none;
     transition: none;
