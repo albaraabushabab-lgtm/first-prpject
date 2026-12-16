@@ -24,6 +24,21 @@
     }
   }
 
+  function applyInitialRootPreferences() {
+    const savedTheme = getStorageItem(THEME_STORAGE_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+
+    const isStorePage = /(?:^|\/)store\.html$/i.test(window.location.pathname);
+    if (!isStorePage && getStorageItem(LANG_STORAGE_KEY) === "ar") {
+      document.documentElement.lang = "ar";
+      document.documentElement.dir = "rtl";
+    }
+  }
+
+  applyInitialRootPreferences();
+
   function getPreferredTheme() {
     const saved = getStorageItem(THEME_STORAGE_KEY);
     if (saved === "light" || saved === "dark") {
