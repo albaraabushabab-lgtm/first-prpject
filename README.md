@@ -1,4 +1,4 @@
-# Nuvra Studio — Software Company Website & E-Store
+# Bara Tech — Software Company Website & E-Store
 
 A responsive, three-page static web application built with semantic HTML5, CSS3 (custom properties & CSS logical properties), and vanilla JavaScript (ES6+), without frameworks or build tools.
 
@@ -25,7 +25,7 @@ A responsive, three-page static web application built with semantic HTML5, CSS3 
 
 ### Shared Across All Pages
 - **Identical Footer:** Same semantic HTML, relative links (`index.html`, `store.html`, `legal.html#privacy`, `legal.html#terms`), and shared CSS across all three files.
-- **Light & Dark Themes:** Honors `prefers-color-scheme` by default, with a header toggle persisted in `localStorage` (`nuvra-theme`) using CSS custom properties.
+- **Light & Dark Themes:** Honors `prefers-color-scheme` by default, with a header toggle persisted in `localStorage` (`Bara Tech-theme`) using CSS custom properties.
 - **Responsive Design:** Verified without horizontal overflow at mobile (`375px`), tablet (`768px`), and desktop (`1280px`).
 - **Relative Paths:** All links, stylesheets, scripts, and assets use relative paths so the site works directly from disk (`file://`) or any subdirectory.
 

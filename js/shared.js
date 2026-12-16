@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Nuvra Studio — Shared Utilities (Theme, Mobile Navigation, i18n Helpers)
+   Bara Tech — Shared Utilities (Theme, Mobile Navigation, i18n Helpers)
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const THEME_STORAGE_KEY = "nuvra-theme";
-  const LANG_STORAGE_KEY = "nuvra-lang";
+  const THEME_STORAGE_KEY = "Bara Tech-theme";
+  const LANG_STORAGE_KEY = "Bara Tech-lang";
 
   function getStorageItem(key) {
     try {
@@ -142,7 +142,7 @@
 
   const COMMON_TRANSLATIONS = {
     en: {
-      brandName: "Nuvra Studio",
+      brandName: "Bara Tech",
       navHome: "Home",
       navServices: "Services",
       navProjects: "Projects",
@@ -153,7 +153,7 @@
       navTerms: "Terms and Conditions",
       footerTagline:
         "Engineering reliable web platforms, developer tools, and digital commerce.",
-      footerCopy: "© 2026 Nuvra Studio. All rights reserved.",
+      footerCopy: "© 2026 Bara Tech. All rights reserved.",
       langToggleText: "العربية"
     },
     ar: {
@@ -230,7 +230,7 @@
     initMobileNav();
   });
 
-  window.NuvraShared = {
+  window.Bara TechShared = {
     getStorageItem,
     setStorageItem,
     getSavedLang,

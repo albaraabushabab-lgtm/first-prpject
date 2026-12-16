@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nuvra Studio — Landing Page Interactions
+   Bara Tech — Landing Page Interactions
    Headroom header, one-time IntersectionObserver reveals, disabled project
    tap tooltips, and bilingual LTR/RTL toggle.
    ========================================================================== */
@@ -14,14 +14,14 @@
       heroBadge: "Software Engineering Studio",
       heroTitle: "We build fast, resilient web software for growing teams.",
       heroDesc:
-        "From high-converting storefronts to custom internal platforms, Nuvra Studio pairs clean architecture with thoughtful user experience.",
+        "From high-converting storefronts to custom internal platforms, Bara Tech pairs clean architecture with thoughtful user experience.",
       heroPrimaryCta: "Explore Live E-Store",
       heroSecondaryCta: "Start a Project",
       metricUptime: "Production Uptime",
       metricProjects: "Shipped Products",
       metricLatency: "Edge Response",
       heroImageAlt:
-        "Nuvra Studio software engineers collaborating around dual monitors in a modern office",
+        "Bara Tech software engineers collaborating around dual monitors in a modern office",
       servicesEyebrow: "What We Do",
       servicesTitle: "Engineering Services Tailored to Your Roadmap",
       servicesSubtitle:
@@ -241,7 +241,7 @@
   }
 
   function applyLandingTranslations(lang) {
-    window.NuvraShared.applyPageLanguage(lang, LANDING_TRANSLATIONS);
+    window.Bara TechShared.applyPageLanguage(lang, LANDING_TRANSLATIONS);
     const dict = LANDING_TRANSLATIONS[lang === "ar" ? "ar" : "en"];
     document.querySelectorAll("[data-i18n-alt]").forEach((img) => {
       const key = img.getAttribute("data-i18n-alt");
@@ -252,7 +252,7 @@
   }
 
   function initLanguageToggle() {
-    const savedLang = window.NuvraShared.getSavedLang();
+    const savedLang = window.Bara TechShared.getSavedLang();
     applyLandingTranslations(savedLang);
 
     const langBtn = document.getElementById("lang-toggle");

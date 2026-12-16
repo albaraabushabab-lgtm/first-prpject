@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nuvra Studio — Shared Stylesheet
+   Bara Tech — Shared Stylesheet
    Supports Light/Dark themes via CSS Custom Properties & LTR/RTL via
    CSS Logical Properties. Responsive across 375px, 768px, and 1280px.
    ========================================================================== */
@@ -856,6 +856,70 @@ main {
   place-items: center;
 }
 
+/* Service card with image */
+.service-card {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.service-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+}
+
+.service-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms ease;
+  filter: saturate(0.82) brightness(0.92);
+}
+
+.service-card:hover .service-card-image,
+.service-card:focus-visible .service-card-image {
+  transform: scale(1.04);
+  filter: saturate(0.95) brightness(0.96);
+}
+
+.service-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(17, 24, 39, 0.45), rgba(17, 24, 39, 0.02) 60%);
+  pointer-events: none;
+}
+
+.service-icon-badge {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-end: 1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-md);
+  z-index: 1;
+  backdrop-filter: blur(4px);
+}
+
+[data-theme="dark"] .service-icon-badge {
+  background-color: rgba(31, 41, 55, 0.92);
+}
+
+.service-card-body {
+  padding: 1.25rem 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
 .card-title {
   font-size: 1.1875rem;
   font-weight: 700;
@@ -940,25 +1004,123 @@ main {
 
 .project-card--store {
   justify-content: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: linear-gradient(180deg, var(--bg-surface) 0%, color-mix(in srgb, var(--accent-soft) 35%, var(--bg-surface)) 100%);
+}
+
+.project-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.project-card-note {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 34ch;
 }
 
 .project-card-frame-wrap {
-  flex: 1;
   width: 100%;
-  min-height: 12rem;
-  border-radius: var(--radius-sm);
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  background-color: #0f172a;
+  box-shadow: 0 14px 30px -12px rgba(17, 24, 39, 0.35);
+}
+
+.project-browser-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  background: linear-gradient(180deg, #f8fafc, #eef2f7);
+  border-bottom: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+[data-theme="dark"] .project-browser-chrome {
+  background: linear-gradient(180deg, #1f2937, #18212f);
+}
+
+.project-browser-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.project-browser-dots span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background-color: #d1d5db;
+}
+
+.project-browser-dots span:nth-child(1) { background-color: #f87171; }
+.project-browser-dots span:nth-child(2) { background-color: #fbbf24; }
+.project-browser-dots span:nth-child(3) { background-color: #34d399; }
+
+.project-browser-url {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.8);
   border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+[data-theme="dark"] .project-browser-url {
+  background-color: rgba(17, 24, 39, 0.6);
+}
+
+.project-browser-pill {
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--success-soft);
+  color: #047857;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="dark"] .project-browser-pill {
+  color: #6ee7b7;
+}
+
+.project-card-frame {
+  height: 250px;
   overflow: hidden;
   background-color: var(--bg-primary);
+  pointer-events: none;
 }
 
 .project-card-iframe {
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 12rem;
+  width: 200%;
+  height: 620px;
   border: 0;
   background-color: var(--bg-primary);
+  transform: scale(0.5);
+  transform-origin: top left;
+}
+
+@media (max-width: 699px) {
+  .project-card-frame {
+    height: 220px;
+  }
+  .project-card-note {
+    max-width: none;
+  }
 }
 
 /* Contact */
