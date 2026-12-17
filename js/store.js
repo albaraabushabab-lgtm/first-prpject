@@ -17,6 +17,8 @@
 
   const STORE_I18N = {
     en: {
+      removeConfirm: "Remove this item from your cart?",
+      removeConfirmNamed: "Remove \"{name}\" from your cart?",
       storeBadge: "Live API Catalog",
       storeTitle: "Bara Tech E-Store",
       storeSubtitle: "Browse real catalog items fetched from Fake Store API with debounced search, category filters, price sorting, and a persistent shopping cart.",
@@ -53,6 +55,8 @@
       noDescription: "No description available."
     },
     ar: {
+      removeConfirm: "هل تريد إزالة هذا العنصر من السلة؟",
+      removeConfirmNamed: "هل تريد إزالة \"{name}\" من السلة؟",
       storeBadge: "كتالوج مباشر من API",
       storeTitle: "متجر Bara Tech",
       storeSubtitle: "تصفح منتجات حقيقية من Fake Store API مع بحث مؤجل، وتصنيف حسب الفئة، وترتيب حسب السعر، وسلة تسوق محفوظة.",
@@ -709,18 +713,15 @@ const fragment = document.createDocumentFragment();
     const index = state.cart.findIndex((item) => item.id === productId);
     if (index === -1) return;
 
-    state.cart[index].quantity += delta;
-    if (state.cart[index].quantity <= 0) {
-      state.cart.splice(index, 1);
-      console.info("[cart] removed product", productId);
-    } else {
-      console.info(
-        "[cart] updated product",
-        productId,
-        "qty =",
-        state.cart[index].quantity
-      );
+    const nextQty = state.cart[index].quantity + delta;
+    if (nextQty <= 0) {
+      // Removing via the minus button should also ask for confirmation.
+      removeFromCart(productId);
+      return;
     }
+
+    state.cart[index].quantity = nextQty;
+    console.info("[cart] updated product", productId, "qty =", state.cart[index].quantity);
 
     saveCartToStorage();
     updateCartBadge(false);
@@ -728,7 +729,13 @@ const fragment = document.createDocumentFragment();
   }
 
   function removeFromCart(productId) {
-    state.cart = state.cart.filter((item) => item.id !== productId);
+    const item = state.cart.find((entry) => entry.id === productId);
+    const message = item && item.title
+      ? t("removeConfirmNamed", { name: item.title })
+      : t("removeConfirm");
+    if (!window.confirm(message)) return;
+
+    state.cart = state.cart.filter((entry) => entry.id !== productId);
     saveCartToStorage();
     updateCartBadge(false);
     console.info("[cart] removed product", productId);
@@ -741,12 +748,12 @@ const fragment = document.createDocumentFragment();
 
     if (state.cart.length === 0) {
       const empty = createEl("div", "state-panel");
-      empty.appendChild(createEl("h3", "state-panel-title", "Your cart is empty"));
+      empty.appendChild(createEl("h3", "state-panel-title", t("cartEmpty")));
       empty.appendChild(
         createEl(
           "p",
           "state-panel-text",
-          "Add products from the storefront to see them here."
+          getLang()==="ar" ? "أضف منتجات من المتجر لتظهر هنا." : "Add products from the storefront to see them here."
         )
       );
       els.cartDialogBody.replaceChildren(empty);
@@ -778,19 +785,19 @@ const fragment = document.createDocumentFragment();
 
       const decBtn = createEl("button", "qty-btn", "−");
       decBtn.type = "button";
-      decBtn.setAttribute("aria-label", "Decrease quantity for " + item.title);
+      decBtn.setAttribute("aria-label", (getLang()==="ar"?"تقليل كمية ":"Decrease quantity for ") + item.title);
       decBtn.addEventListener("click", () => updateCartItemQuantity(item.id, -1));
 
       const qtyVal = createEl("span", "qty-value", String(item.quantity));
 
       const incBtn = createEl("button", "qty-btn", "+");
       incBtn.type = "button";
-      incBtn.setAttribute("aria-label", "Increase quantity for " + item.title);
+      incBtn.setAttribute("aria-label", (getLang()==="ar"?"زيادة كمية ":"Increase quantity for ") + item.title);
       incBtn.addEventListener("click", () => updateCartItemQuantity(item.id, 1));
 
-      const removeBtn = createEl("button", "cart-remove-btn", "Remove");
+      const removeBtn = createEl("button", "cart-remove-btn", t("remove"));
       removeBtn.type = "button";
-      removeBtn.setAttribute("aria-label", "Remove " + item.title + " from cart");
+      removeBtn.setAttribute("aria-label", (getLang()==="ar"?"إزالة ":"Remove ") + item.title + (getLang()==="ar"?" من السلة":" from cart"));
       removeBtn.addEventListener("click", () => removeFromCart(item.id));
 
       controls.appendChild(decBtn);
