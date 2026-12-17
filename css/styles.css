@@ -365,6 +365,19 @@ ol {
   border-color: var(--accent);
 }
 
+.btn-danger {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 18px -10px rgba(220, 38, 38, 0.65);
+}
+
+.btn-danger:hover,
+.btn-danger:focus-visible {
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -1774,6 +1787,88 @@ dialog.store-dialog::backdrop {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+/* Confirm dialog */
+dialog.confirm-dialog {
+  width: min(100% - 2rem, 30rem);
+}
+
+.dialog-shell--sm {
+  max-height: min(90vh, 30rem);
+}
+
+.confirm-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.confirm-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background-color: var(--danger-soft);
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+.confirm-icon .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.confirm-dialog-body {
+  padding: 1.25rem 1.375rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.confirm-message {
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  line-height: 1.75;
+  margin: 0;
+}
+
+.confirm-item-name {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.confirm-item-name[hidden] {
+  display: none !important;
+}
+
+.confirm-dialog-footer {
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.confirm-dialog-footer .btn {
+  min-width: 7.5rem;
+}
+
+@media (max-width: 480px) {
+  .confirm-dialog-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .confirm-dialog-footer .btn {
+    width: 100%;
+  }
 }
 
 .product-modal-grid {

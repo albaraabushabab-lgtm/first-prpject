@@ -19,6 +19,11 @@
     en: {
       removeConfirm: "Remove this item from your cart?",
       removeConfirmNamed: "Remove \"{name}\" from your cart?",
+      confirmRemoveTitle: "Remove item?",
+      confirmRemove: "Remove",
+      confirmCancel: "Cancel",
+      confirmCloseAria: "Close confirmation dialog",
+      confirmRemoveMessage: "This item will be removed from your shopping cart.",
       storeBadge: "Live API Catalog",
       storeTitle: "Bara Tech E-Store",
       storeSubtitle: "Browse real catalog items fetched from Fake Store API with debounced search, category filters, price sorting, and a persistent shopping cart.",
@@ -57,6 +62,11 @@
     ar: {
       removeConfirm: "هل تريد إزالة هذا العنصر من السلة؟",
       removeConfirmNamed: "هل تريد إزالة \"{name}\" من السلة؟",
+      confirmRemoveTitle: "إزالة المنتج؟",
+      confirmRemove: "إزالة",
+      confirmCancel: "إلغاء",
+      confirmCloseAria: "إغلاق نافذة التأكيد",
+      confirmRemoveMessage: "سيتم إزالة هذا المنتج من سلة التسوق.",
       storeBadge: "كتالوج مباشر من API",
       storeTitle: "متجر Bara Tech",
       storeSubtitle: "تصفح منتجات حقيقية من Fake Store API مع بحث مؤجل، وتصنيف حسب الفئة، وترتيب حسب السعر، وسلة تسوق محفوظة.",
@@ -728,12 +738,63 @@ const fragment = document.createDocumentFragment();
     renderCartModal();
   }
 
-  function removeFromCart(productId) {
+  function askConfirmRemove(item) {
+    const dialog = els.confirmDialog;
+    const messageEl = els.confirmDialogMessage;
+    const itemEl = els.confirmDialogItem;
+    const okBtn = els.confirmRemoveBtn;
+    const cancelBtn = els.confirmCancelBtn;
+    const closeBtn = els.closeConfirmDialog;
+
+    // Fallback if dialog markup is missing
+    if (!dialog || !okBtn || !cancelBtn) {
+      const fallback = item && item.title ? t("removeConfirmNamed", { name: item.title }) : t("removeConfirm");
+      return Promise.resolve(window.confirm(fallback));
+    }
+
+    const title = item && item.title ? item.title : "";
+    if (messageEl) messageEl.textContent = t("confirmRemoveMessage");
+    if (itemEl) {
+      itemEl.textContent = title;
+      itemEl.hidden = !title;
+    }
+
+    if (dialog.open) {
+      try { dialog.close("replace"); } catch { dialog.close(); }
+    }
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const cleanup = (result) => {
+        if (settled) return;
+        settled = true;
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        if (closeBtn) closeBtn.removeEventListener("click", onCancel);
+        dialog.removeEventListener("cancel", onCancel);
+        dialog.removeEventListener("close", onClose);
+        resolve(result);
+      };
+      const onOk = (e) => { e.preventDefault(); cleanup(true); try { dialog.close("confirm"); } catch { dialog.close(); } };
+      const onCancel = (e) => { if (e) e.preventDefault(); cleanup(false); if (dialog.open) { try { dialog.close("cancel"); } catch { dialog.close(); } } };
+      const onClose = () => { cleanup(false); };
+
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      if (closeBtn) closeBtn.addEventListener("click", onCancel);
+      dialog.addEventListener("cancel", onCancel);
+      dialog.addEventListener("close", onClose);
+
+      openDialog(dialog, okBtn);
+      // Focus cancel by default to avoid accidental destructive action.
+      window.requestAnimationFrame(() => { try { cancelBtn.focus(); } catch {} });
+    });
+  }
+
+  async function removeFromCart(productId) {
     const item = state.cart.find((entry) => entry.id === productId);
-    const message = item && item.title
-      ? t("removeConfirmNamed", { name: item.title })
-      : t("removeConfirm");
-    if (!window.confirm(message)) return;
+    const confirmed = await askConfirmRemove(item);
+    if (!confirmed) return;
 
     state.cart = state.cart.filter((entry) => entry.id !== productId);
     saveCartToStorage();
@@ -890,6 +951,13 @@ const fragment = document.createDocumentFragment();
     els.cartTotalValue = document.getElementById("cart-total-value");
     els.closeCartDialog = document.getElementById("close-cart-dialog");
     els.clearCartBtn = document.getElementById("clear-cart-btn");
+
+    els.confirmDialog = document.getElementById("confirm-dialog");
+    els.confirmDialogMessage = document.getElementById("confirm-dialog-message");
+    els.confirmDialogItem = document.getElementById("confirm-dialog-item");
+    els.confirmRemoveBtn = document.getElementById("confirm-remove-btn");
+    els.confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+    els.closeConfirmDialog = document.getElementById("close-confirm-dialog");
   }
 
   function bindEvents() {
@@ -933,6 +1001,7 @@ const fragment = document.createDocumentFragment();
 
     setupDialog(els.productDialog, els.closeProductDialog);
     setupDialog(els.cartDialog, els.closeCartDialog);
+    setupDialog(els.confirmDialog, els.closeConfirmDialog);
 
     els.cartTrigger.addEventListener("click", () => {
       renderCartModal();
