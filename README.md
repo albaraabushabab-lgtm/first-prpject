@@ -26,7 +26,8 @@ A polished, responsive three-page static website for **Bara Tech**, built with s
 ## Implemented Features
 
 ### Shared Across All Pages
-- **Layered Glass Background:** Soft multi-radial gradient with frosted-glass card layers; tuned for both light and dark themes and kept calm with fixed pseudo-element layers.
+- **Layered Glass Background:** Slowly drifting multi-radial gradient with floating frosted-glass card layers; tuned for both light and dark themes and kept calm with fixed pseudo-element layers.
+- **Polished Motion & Buttons:** Staggered entrance animations for hero, sections, cards, store items, dialogs, and legal tabs, plus gradient-filled buttons with a soft light sweep on hover. All motion respects `prefers-reduced-motion: reduce`.
 - **Identical Footer:** Same semantic HTML and relative links (`index.html`, `store.html`, `legal.html#privacy`, `legal.html#terms`) across all pages.
 - **Light & Dark Themes:** Honors `prefers-color-scheme` by default, with a header toggle persisted in `localStorage` (`bara-tech-theme`).
 - **Bilingual RTL/LTR Toggle:** Arabic/English switching with CSS logical properties and `html[dir]` support across every page.
