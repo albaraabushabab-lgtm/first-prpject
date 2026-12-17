@@ -15,6 +15,93 @@
   const CART_STORAGE_KEY = "bara-tech-store-cart";
   const VIEW_STORAGE_KEY = "bara-tech-store-view";
 
+  const STORE_I18N = {
+    en: {
+      storeBadge: "Live API Catalog",
+      storeTitle: "Bara Tech E-Store",
+      storeSubtitle: "Browse real catalog items fetched from Fake Store API with debounced search, category filters, price sorting, and a persistent shopping cart.",
+      searchLabel: "Search products by title",
+      searchPlaceholder: "Search products...",
+      sortLabel: "Sort:",
+      sortFeatured: "Featured",
+      sortAsc: "Price: Low to High",
+      sortDesc: "Price: High to Low",
+      gridLabel: "Grid",
+      listLabel: "List",
+      loadingProducts: "Loading products...",
+      cartLabel: "Cart",
+      cartOpenAria: "Open shopping cart",
+      cartCloseAria: "Close shopping cart",
+      cartTitle: "Shopping Cart",
+      cartEmpty: "Your cart is empty.",
+      cartTotalLabel: "Total:",
+      cartClear: "Clear cart",
+      filterByCategory: "Filter by category",
+      catalogAria: "Product catalog",
+      allProducts: "All products",
+      resultsShowing: "Showing {count} of {total} products",
+      resultsNone: "No products found.",
+      errorTitle: "Unable to load products",
+      errorBody: "The product request failed. Please check your connection and try again.",
+      retry: "Try again",
+      addToCart: "Add to cart",
+      inCart: "In cart",
+      remove: "Remove",
+      qty: "Qty",
+      viewDetails: "View details",
+      close: "Close",
+      noDescription: "No description available."
+    },
+    ar: {
+      storeBadge: "كتالوج مباشر من API",
+      storeTitle: "متجر Bara Tech",
+      storeSubtitle: "تصفح منتجات حقيقية من Fake Store API مع بحث مؤجل، وتصنيف حسب الفئة، وترتيب حسب السعر، وسلة تسوق محفوظة.",
+      searchLabel: "ابحث عن المنتجات بالاسم",
+      searchPlaceholder: "ابحث عن منتج...",
+      sortLabel: "الترتيب:",
+      sortFeatured: "الأبرز",
+      sortAsc: "السعر: من الأقل للأعلى",
+      sortDesc: "السعر: من الأعلى للأقل",
+      gridLabel: "شبكة",
+      listLabel: "قائمة",
+      loadingProducts: "جارٍ تحميل المنتجات...",
+      cartLabel: "السلة",
+      cartOpenAria: "فتح سلة التسوق",
+      cartCloseAria: "إغلاق سلة التسوق",
+      cartTitle: "سلة التسوق",
+      cartEmpty: "سلة التسوق فارغة.",
+      cartTotalLabel: "الإجمالي:",
+      cartClear: "إفراغ السلة",
+      filterByCategory: "تصفية حسب الفئة",
+      catalogAria: "كتالوج المنتجات",
+      allProducts: "كل المنتجات",
+      resultsShowing: "عرض {count} من أصل {total} منتج",
+      resultsNone: "لم يتم العثور على منتجات.",
+      errorTitle: "تعذر تحميل المنتجات",
+      errorBody: "فشل طلب المنتجات. يرجى التحقق من الاتصال ثم المحاولة مرة أخرى.",
+      retry: "إعادة المحاولة",
+      addToCart: "أضف إلى السلة",
+      inCart: "في السلة",
+      remove: "إزالة",
+      qty: "الكمية",
+      viewDetails: "عرض التفاصيل",
+      close: "إغلاق",
+      noDescription: "لا يوجد وصف متاح."
+    }
+  };
+
+  function getLang() {
+    return window.BaraTechShared && window.BaraTechShared.getSavedLang() === "ar" ? "ar" : "en";
+  }
+
+  function t(key, vars) {
+    const dict = STORE_I18N[getLang()] || STORE_I18N.en;
+    let out = (dict && Object.prototype.hasOwnProperty.call(dict, key)) ? dict[key] : (STORE_I18N.en[key] || key);
+    if (vars) {
+      Object.keys(vars).forEach((k) => { out = out.replace("{" + k + "}", String(vars[k])); });
+    }
+    return out;
+  }
   const state = {
     products: [],
     categories: [],
@@ -205,7 +292,8 @@
 
     const trimmed = state.searchQuery.trim();
     const titleText = trimmed
-      ? (getLang()==='ar' ? ('لا توجد نتائج لـ "' + trimmed + '"') : ('No products match "' + trimmed + '"')) : t("resultsNone");
+      ? (getLang()==='ar' ? ('لا توجد نتائج لـ "' + trimmed + '"') : ('No products match "' + trimmed + '"'))
+      : t("resultsNone");
 
     const panel = createEl("div", "state-panel");
     panel.appendChild(createEl("h2", "state-panel-title", titleText));
@@ -213,7 +301,7 @@
       createEl(
         "p",
         "state-panel-text",
-        (getLang()==="ar"?"جرّب مسح البحث أو العودة إلى كل الفئات.":"Try clearing your search query or switching back to all categories.")
+        (getLang()==="ar"?"جرّب مسح البحث أو اختيار فئة أخرى.":"Try clearing your search query or switching back to all categories.")
       )
     );
 
@@ -302,7 +390,7 @@
     buttonEl.textContent = "Adding...";
 
     window.setTimeout(() => {
-      buttonEl.textContent = "Added ✓";
+      buttonEl.textContent = getLang()==="ar" ? "تمت الإضافة ✓" : "Added ✓";
       buttonEl.classList.add("btn-added-pop");
       buttonEl.disabled = false;
 
@@ -517,7 +605,7 @@
     const pageItems = processed.slice(startIndex, endIndex);
 
     els.stateRegion.replaceChildren();
-    els.resultsSummary.textContent = t("resultsShowing", {count: (startIndex + 1) + "–" + endIndex, total: totalItems});
+    els.resultsSummary.textContent = t("resultsShowing", {count: (startIndex + 1) + "-" + endIndex, total: totalItems});
 const fragment = document.createDocumentFragment();
     pageItems.forEach((product) => {
       fragment.appendChild(buildProductCard(product));
@@ -852,6 +940,8 @@ const fragment = document.createDocumentFragment();
       renderCartModal();
     });
   }
+
+  document.addEventListener("bara:languagechange", function(){ if(window.BaraTechShared) window.BaraTechShared.applyPageLanguage(window.BaraTechShared.getSavedLang(), STORE_I18N); renderCategoryPills(); renderCatalog(); renderCartModal(); });
 
   document.addEventListener("DOMContentLoaded", () => {
     cacheElements();
