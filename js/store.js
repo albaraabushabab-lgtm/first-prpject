@@ -150,7 +150,7 @@
     els.productsContainer.replaceChildren();
     els.stateRegion.replaceChildren();
     els.pagination.hidden = true;
-    els.resultsSummary.textContent = "Loading products...";
+    els.resultsSummary.textContent = t("loadingProducts");
 
     for (let i = 0; i < PAGE_SIZE; i += 1) {
       const card = createEl("div", "skeleton-card");
@@ -176,19 +176,19 @@
     els.productsContainer.replaceChildren();
     els.categoryBar.replaceChildren();
     els.pagination.hidden = true;
-    els.resultsSummary.textContent = "Unable to load catalog";
+    els.resultsSummary.textContent = t("errorTitle");
 
     const panel = createEl("div", "state-panel");
-    panel.appendChild(createEl("h2", "state-panel-title", "Could not load products"));
+    panel.appendChild(createEl("h2", "state-panel-title", t("errorTitle")));
     panel.appendChild(
       createEl(
         "p",
         "state-panel-text",
-        "The Fake Store API request failed. Please check your connection and try again."
+        t("errorBody")
       )
     );
 
-    const retryBtn = createEl("button", "btn btn-primary", "Try again");
+    const retryBtn = createEl("button", "btn btn-primary", t("retry"));
     retryBtn.type = "button";
     retryBtn.addEventListener("click", () => {
       console.info("[store] retrying API fetch");
@@ -205,8 +205,7 @@
 
     const trimmed = state.searchQuery.trim();
     const titleText = trimmed
-      ? 'No products match "' + trimmed + '"'
-      : "No products match the selected filters";
+      ? (getLang()==='ar' ? ('لا توجد نتائج لـ "' + trimmed + '"') : ('No products match "' + trimmed + '"')) : t("resultsNone");
 
     const panel = createEl("div", "state-panel");
     panel.appendChild(createEl("h2", "state-panel-title", titleText));
@@ -214,11 +213,11 @@
       createEl(
         "p",
         "state-panel-text",
-        "Try clearing your search query or switching back to all categories."
+        (getLang()==="ar"?"جرّب مسح البحث أو العودة إلى كل الفئات.":"Try clearing your search query or switching back to all categories.")
       )
     );
 
-    const clearBtn = createEl("button", "btn btn-primary", "Clear filters");
+    const clearBtn = createEl("button", "btn btn-primary", getLang()==="ar"?"مسح الفلاتر":"Clear filters");
     clearBtn.type = "button";
     clearBtn.addEventListener("click", resetFilters);
 
@@ -309,7 +308,7 @@
 
       window.setTimeout(() => {
         buttonEl.classList.remove("btn-added-pop");
-        buttonEl.textContent = "Add to cart";
+        buttonEl.textContent = t("addToCart");
         delete buttonEl.dataset.busy;
       }, 950);
     }, 180);
@@ -405,7 +404,7 @@
       els.cartToast = toast;
     }
 
-    els.cartToast.textContent = "Added to cart: " + productTitle;
+    els.cartToast.textContent = (getLang()==="ar" ? "تمت الإضافة إلى السلة: " : "Added to cart: ") + productTitle;
     els.cartToast.classList.add("is-visible");
 
     window.clearTimeout(toastTimerId);
@@ -419,7 +418,7 @@
 
     const mediaBtn = createEl("button", "product-media-btn");
     mediaBtn.type = "button";
-    mediaBtn.setAttribute("aria-label", "View details for " + product.title);
+    mediaBtn.setAttribute("aria-label", (getLang()==="ar"?"عرض تفاصيل ":"View details for ") + product.title);
     const img = createEl("img", "product-image");
     img.src = product.image;
     img.alt = product.title;
@@ -446,7 +445,7 @@
     );
 
     const actions = createEl("div", "product-actions");
-    const addBtn = createEl("button", "btn btn-primary btn-sm", "Add to cart");
+    const addBtn = createEl("button", "btn btn-primary btn-sm", t("addToCart"));
     addBtn.type = "button";
     addBtn.addEventListener("click", () => {
       addToCart(product, img);
@@ -502,7 +501,7 @@
     const totalItems = processed.length;
 
     if (totalItems === 0) {
-      els.resultsSummary.textContent = "Showing 0 of 0";
+      els.resultsSummary.textContent = t("resultsNone");
       renderEmptyState();
       return;
     }
@@ -518,10 +517,8 @@
     const pageItems = processed.slice(startIndex, endIndex);
 
     els.stateRegion.replaceChildren();
-    els.resultsSummary.textContent =
-      "Showing " + (startIndex + 1) + "–" + endIndex + " of " + totalItems;
-
-    const fragment = document.createDocumentFragment();
+    els.resultsSummary.textContent = t("resultsShowing", {count: (startIndex + 1) + "–" + endIndex, total: totalItems});
+const fragment = document.createDocumentFragment();
     pageItems.forEach((product) => {
       fragment.appendChild(buildProductCard(product));
     });
@@ -552,7 +549,7 @@
     );
     info.appendChild(createEl("p", "product-modal-desc", product.description));
 
-    const addBtn = createEl("button", "btn btn-primary", "Add to cart");
+    const addBtn = createEl("button", "btn btn-primary", t("addToCart"));
     addBtn.type = "button";
     addBtn.addEventListener("click", () => {
       addToCart(product, img);

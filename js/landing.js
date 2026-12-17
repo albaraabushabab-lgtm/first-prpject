@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bara Tech — Landing Page Interactions
+   Bara Tech - Landing Page Interactions
    Headroom header, one-time IntersectionObserver reveals, disabled project
    tap tooltips, and bilingual LTR/RTL toggle.
    ========================================================================== */
@@ -42,7 +42,7 @@
       project1Badge: "Live Now",
       project1Title: "E-Store",
       project1Desc:
-        "Interactive catalog powered by Fake Store API with debounced search, price sorting, grid/list views, and persistent cart.",
+        "Interactive catalog powered by Fake Store API with debounced search, price sorting, grid/list views, and a persistent cart.",
       project1Action: "Open Storefront",
       comingSoonBadge: "Coming soon",
       unavailableTooltip: "Unavailable",
@@ -60,7 +60,7 @@
       contactLocationLabel: "Studio",
       contactLocationValue: "Amman & Remote Worldwide",
       contactHoursLabel: "Availability",
-      contactHoursValue: "Sunday – Thursday, 9:00 AM – 6:00 PM",
+      contactHoursValue: "Sunday - Thursday, 9:00 AM - 6:00 PM",
       formNameLabel: "Your Name",
       formNamePlaceholder: "Layla Hassan",
       formEmailLabel: "Work Email",
@@ -73,56 +73,56 @@
     ar: {
       skipToContent: "تخطي إلى المحتوى الرئيسي",
       langToggleAria: "التبديل إلى اللغة الإنجليزية",
-      heroBadge: "ستوديو هندسة برمجيات",
+      heroBadge: "استوديو هندسة برمجيات",
       heroTitle: "نبني برمجيات ويب سريعة وموثوقة للفرق الطموحة.",
       heroDesc:
-        "من المتاجر الرقمية عالية الأداء إلى المنصات المخصصة، يجمع ستوديو نوفرا بين البنية البرمجية النظيفة وتجربة الاستخدام المدروسة.",
-      heroPrimaryCta: "تصفح المتجر الحي",
+        "من المتاجر الإلكترونية عالية الأداء إلى المنصات الداخلية، تجمع Bara Tech بين البنية البرمجية النظيفة وتجربة استخدام مدروسة.",
+      heroPrimaryCta: "استكشف المتجر المباشر",
       heroSecondaryCta: "ابدأ مشروعك",
       metricUptime: "استقرار التشغيل",
-      metricProjects: "منتجًا منجزًا",
+      metricProjects: "منتجًا تم إطلاقه",
       metricLatency: "سرعة الاستجابة",
       heroImageAlt:
-        "مهندسو البرمجيات في ستوديو نوفرا يتعاونون أمام شاشات التطوير في مكتب حديث",
-      servicesEyebrow: "ما نقدمه",
-      servicesTitle: "خدمات هندسية مصممة لخطة نموّك",
+        "مهندسو برمجيات في Bara Tech يعملون معًا أمام شاشات مزدوجة في مكتب حديث",
+      servicesEyebrow: "ماذا نقدم",
+      servicesTitle: "خدمات هندسية مصممة حسب خارطة طريقك",
       servicesSubtitle:
-        "فرق برمجية متخصصة تركز على قابلية الصيانة، وإتاحة الوصول، والأداء القابل للقياس.",
+        "فرق منتج خبيرة تركز على قابلية الصيانة، وإتاحة الوصول، والأداء القابل للقياس.",
       service1Title: "تطوير تطبيقات الويب",
       service1Desc:
-        "واجهات مستخدم متوافقة مع المعايير وهياكل JavaScript معيارية قابلة للتوسع على المدى الطويل.",
+        "واجهات متوافقة مع المعايير وقابلة للوصول، وبُنى JavaScript معيارية قابلة للتوسع على المدى الطويل.",
       service2Title: "التجارة الإلكترونية وربط الـ APIs",
       service2Desc:
-        "تجارب تسوق سريعة مع تصفية فورية للمنتجات، ومعالجة مرنة للأخطاء، وحفظ دائم لسلة المشتريات.",
+        "تجارب تسوق سريعة مع تصفية فورية للمنتجات، ومعالجة مرنة للأخطاء، وسلة محفوظة.",
       service3Title: "أنظمة التصميم ودعم RTL",
       service3Desc:
-        "سمات فاتحة وداكنة مبنية على المتغيرات مع خصائص CSS المنطقية لدعم اللغتين العربية والإنجليزية بسلاسة.",
+        "سمات فاتحة وداكنة مبنية على المتغيرات مع خصائص CSS المنطقية لدعم العربية والإنجليزية بسلاسة.",
       projectsEyebrow: "أعمال مختارة",
-      projectsTitle: "منتجات طوّرها فريقنا",
+      projectsTitle: "منتجات بنيناها في الاستوديو",
       projectsSubtitle:
-        "جرّب متجرنا الإلكتروني الفعلي أو استعرض الإصدارات القادمة قيد التطوير حاليًا.",
+        "جرّب متجرنا الإلكتروني المباشر أو استعرض الإصدارات القادمة قيد التطوير.",
       project1Badge: "متاح الآن",
       project1Title: "المتجر الإلكتروني (E-Store)",
       project1Desc:
-        "متجر تفاعلي مبني على Fake Store API مع بحث مؤجل (Debounced)، وترتيب حسب السعر، وعرض شبكة وقائمة، وسلة محفوظة.",
+        "كتالوج تفاعلي مبني على Fake Store API مع بحث مؤجل، وترتيب حسب السعر، وعرض شبكي/قائمة، وسلة محفوظة.",
       project1Action: "افتح المتجر",
-      comingSoonBadge: "قريباً",
+      comingSoonBadge: "قريبًا",
       unavailableTooltip: "غير متاح",
-      project2Title: "CloudPulse للقياس عن بُعد",
+      project2Title: "CloudPulse لمراقبة الأداء",
       project2Desc:
-        "مراقبة زمن استجابة واجهات البرمجة وسجل الحوادث الفوري لفرق الهندسة الموزعة.",
+        "منصة لمراقبة زمن استجابة الـ API وسجل الحوادث للفرق الهندسية الموزعة.",
       project3Title: "LedgerFlow للفوترة",
       project3Desc:
-        "حزمة برمجية للفوترة متعددة العملات والقياس حسب الاستخدام لشركات البرمجيات.",
+        "حزمة برمجية للفوترة متعددة العملات والقياس حسب الاستخدام مصممة لشركات البرمجيات.",
       contactEyebrow: "تواصل معنا",
-      contactTitle: "لنبني منتجًا يعتمد عليه",
+      contactTitle: "لنبنِ شيئًا يعتمد عليه",
       contactSubtitle:
-        "شاركنا أهداف مشروعك البرمجي وسيتواصل معك قادة الهندسة خلال يوم عمل واحد.",
+        "شاركنا أهداف مشروعك البرمجي وسيتواصل معك فريق الهندسة خلال يوم عمل واحد.",
       contactEmailLabel: "البريد الإلكتروني",
       contactLocationLabel: "المقر",
       contactLocationValue: "عمّان والعمل عن بُعد عالميًا",
       contactHoursLabel: "ساعات العمل",
-      contactHoursValue: "الأحد – الخميس، 9:00 صباحًا – 6:00 مساءً",
+      contactHoursValue: "الأحد - الخميس، 9:00 صباحًا - 6:00 مساءً",
       formNameLabel: "الاسم الكامل",
       formNamePlaceholder: "ليلى حسن",
       formEmailLabel: "البريد الإلكتروني للعمل",
@@ -130,7 +130,7 @@
       formMessageLabel: "ملخص المشروع",
       formMessagePlaceholder: "أخبرنا عن الجدول الزمني وأهداف المشروع...",
       formSubmit: "إرسال الرسالة",
-      formSuccess: "شكرًا لك! تم استلام رسالتك من قبل فريق الاستوديو بنجاح."
+      formSuccess: "شكرًا لك! تم استلام رسالتك من فريق الاستوديو."
     }
   };
 
@@ -178,7 +178,6 @@
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    // Default is visible (CSS). Only opt-in to hide+animate when safe.
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
       sections.forEach((section) => section.classList.add("is-visible"));
       return;
@@ -214,26 +213,26 @@
 
     function closeAll(except) {
       cards.forEach((card) => {
-        if (card !== except) {
-          card.classList.remove("is-tooltip-open");
-        }
+        if (card === except) return;
+        card.classList.remove("is-tooltip-open");
       });
     }
 
     cards.forEach((card) => {
       card.addEventListener("click", (event) => {
         event.preventDefault();
-        const willOpen = !card.classList.contains("is-tooltip-open");
-        closeAll(card);
-        card.classList.toggle("is-tooltip-open", willOpen);
+        const isOpen = card.classList.toggle("is-tooltip-open");
+        if (isOpen) {
+          closeAll(card);
+        }
       });
 
       card.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          closeAll(card);
-          card.classList.toggle("is-tooltip-open");
-        } else if (event.key === "Escape") {
+          card.click();
+        }
+        if (event.key === "Escape") {
           card.classList.remove("is-tooltip-open");
         }
       });
@@ -245,57 +244,35 @@
 
     document.addEventListener("click", (event) => {
       if (!event.target.closest("[data-disabled-project]")) {
-        closeAll(null);
+        closeAll();
       }
-    });
-  }
-
-  function applyLandingTranslations(lang) {
-    window.BaraTechShared.applyPageLanguage(lang, LANDING_TRANSLATIONS);
-    const dict = LANDING_TRANSLATIONS[lang === "ar" ? "ar" : "en"];
-    document.querySelectorAll("[data-i18n-alt]").forEach((img) => {
-      const key = img.getAttribute("data-i18n-alt");
-      if (key && dict[key]) {
-        img.setAttribute("alt", dict[key]);
-      }
-    });
-  }
-
-  function initLanguageToggle() {
-    const savedLang = window.BaraTechShared.getSavedLang();
-    applyLandingTranslations(savedLang);
-
-    const langBtn = document.getElementById("lang-toggle");
-    if (!langBtn) return;
-
-    langBtn.addEventListener("click", () => {
-      const nextLang = document.documentElement.lang === "ar" ? "en" : "ar";
-      applyLandingTranslations(nextLang);
     });
   }
 
   function initContactForm() {
     const form = document.getElementById("contact-form");
-    const status = document.getElementById("contact-form-status");
-    if (!form || !status) return;
+    const feedback = document.getElementById("form-feedback");
+    if (!form || !feedback) return;
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
-      const lang = document.documentElement.lang === "ar" ? "ar" : "en";
-      status.textContent = LANDING_TRANSLATIONS[lang].formSuccess;
+      const lang = window.BaraTechShared.getSavedLang();
+      feedback.textContent = LANDING_TRANSLATIONS[lang].formSuccess;
+      feedback.hidden = false;
       form.reset();
     });
   }
 
+  // Register early so shared init can apply the correct language on load.
+  if (window.BaraTechShared && window.BaraTechShared.registerPageTranslations) {
+    window.BaraTechShared.registerPageTranslations(LANDING_TRANSLATIONS);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    window.BaraTechShared.applyPageLanguage(window.BaraTechShared.getSavedLang(), LANDING_TRANSLATIONS);
     initHeadroomHeader();
     initScrollReveal();
     initDisabledProjectCards();
-    initLanguageToggle();
     initContactForm();
   });
 })();

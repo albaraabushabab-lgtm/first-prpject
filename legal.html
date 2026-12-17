@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Bara Tech Legal — Privacy Policy and Terms and Conditions.">
-  <title>Legal — Bara Tech</title>
+  <meta name="description" content="Bara Tech Legal - Privacy Policy and Terms and Conditions.">
+  <title>Legal - Bara Tech</title>
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/shared.js"></script>
   <script src="js/legal.js" defer></script>
@@ -62,7 +62,7 @@
           id="mobile-menu-toggle"
           aria-expanded="false"
           aria-controls="primary-nav"
-          aria-label="Toggle navigation menu"
+          aria-label="Open navigation menu"
         >
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 6h18M3 12h18M3 18h18"></path>
@@ -73,9 +73,9 @@
   </header>
 
   <main id="main-content">
-    <section class="legal-section" aria-labelledby="legal-heading">
-      <div class="container legal-shell">
-        <div class="legal-header">
+    <section class="section" aria-labelledby="legal-heading">
+      <div class="container">
+        <div class="section-header">
           <span class="section-eyebrow" data-i18n="legalEyebrow">Documentation</span>
           <h1 class="section-title" id="legal-heading" data-i18n="legalTitle">Legal Information</h1>
           <p class="section-subtitle" data-i18n="legalSubtitle">
@@ -83,109 +83,116 @@
           </p>
         </div>
 
-        <div class="legal-tabs" role="tablist" aria-label="Legal documents">
-          <button
-            type="button"
-            class="legal-tab"
-            id="tab-privacy"
-            role="tab"
-            aria-selected="true"
-            aria-controls="panel-privacy"
-            data-tab="privacy"
-            tabindex="0"
-            data-i18n="tabPrivacy"
-          >
-            Privacy Policy
-          </button>
-          <button
-            type="button"
-            class="legal-tab"
-            id="tab-terms"
-            role="tab"
-            aria-selected="false"
-            aria-controls="panel-terms"
-            data-tab="terms"
-            tabindex="-1"
-            data-i18n="tabTerms"
-          >
-            Terms and Conditions
-          </button>
+        <div class="legal-layout">
+          <nav class="legal-tabs" aria-label="Legal sections">
+            <button
+              type="button"
+              class="legal-tab-btn is-active"
+              id="tab-btn-privacy"
+              data-tab-target="privacy"
+              aria-controls="privacy"
+              aria-selected="true"
+              data-i18n="tabPrivacy"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              class="legal-tab-btn"
+              id="tab-btn-terms"
+              data-tab-target="terms"
+              aria-controls="terms"
+              aria-selected="false"
+              data-i18n="tabTerms"
+            >
+              Terms &amp; Conditions
+            </button>
+          </nav>
+
+          <div class="legal-content-stack">
+            <article
+              class="legal-panel is-active"
+              id="privacy"
+              role="region"
+              aria-labelledby="tab-btn-privacy"
+              tabindex="-1"
+            >
+              <h2 class="legal-panel-title" data-i18n="privacyHeading">Privacy Policy</h2>
+              <p class="legal-updated" data-i18n="legalUpdated">Last updated: December 2026</p>
+
+              <div class="legal-prose">
+                <section class="legal-block">
+                  <h3 data-i18n="privacy1Title">1. Information We Collect</h3>
+                  <p data-i18n="privacy1Body">
+                    Bara Tech operates static client-side pages without user accounts or server-side tracking cookies. Any inquiry details entered in our contact form remain in your browser session unless you directly email our studio.
+                  </p>
+                </section>
+
+                <section class="legal-block">
+                  <h3 data-i18n="privacy2Title">2. Local Storage &amp; Preferences</h3>
+                  <p data-i18n="privacy2Body">
+                    We use your browser's local storage strictly for interface preferences (such as dark or light mode) and shopping cart persistence. No personal identity data is stored or transmitted.
+                  </p>
+                </section>
+
+                <section class="legal-block">
+                  <h3 data-i18n="privacy3Title">3. Third-Party API Requests</h3>
+                  <p data-i18n="privacy3Body">
+                    The E-Store page requests public product data from Fake Store API (fakestoreapi.com) to render the interactive catalog. These requests are made directly from your browser and follow the third-party service's own policies.
+                  </p>
+                </section>
+
+                <section class="legal-block">
+                  <h3 data-i18n="privacy4Title">4. Your Choices &amp; Data Control</h3>
+                  <p data-i18n="privacy4Body">
+                    You can clear saved preferences and cart items at any time by clearing your browser's site data for this domain. Because this project does not maintain a backend database, no server-side profile deletion is required.
+                  </p>
+                </section>
+              </div>
+            </article>
+
+            <article
+              class="legal-panel"
+              id="terms"
+              role="region"
+              aria-labelledby="tab-btn-terms"
+              tabindex="-1"
+            >
+              <h2 class="legal-panel-title" data-i18n="termsHeading">Terms and Conditions</h2>
+              <p class="legal-updated" data-i18n="legalUpdated">Last updated: December 2026</p>
+
+              <div class="legal-prose">
+                <section class="legal-block">
+                  <h3 data-i18n="terms1Title">1. Acceptance of Terms</h3>
+                  <p data-i18n="terms1Body">
+                    By accessing the Bara Tech website and interactive E-Store demonstration, you agree to comply with these Terms and Conditions and applicable web standards.
+                  </p>
+                </section>
+
+                <section class="legal-block">
+                  <h3 data-i18n="terms2Title">2. Demonstration Storefront Scope</h3>
+                  <p data-i18n="terms2Body">
+                    The E-Store is a frontend engineering demonstration. Products, prices, and checkout flows are simulated for portfolio and evaluation purposes, and no real transactions or payment processing occur.
+                  </p>
+                </section>
+
+                <section class="legal-block">
+                  <h3 data-i18n="terms3Title">3. Intellectual Property</h3>
+                  <p data-i18n="terms3Body">
+                    All custom brand copy, layout designs, and client-side source code authored by Bara Tech remain the property of their respective creators unless explicitly licensed under an open-source repository notice.
+                  </p>
+                </section>
+
+                <section class="legal-block">
+                  <h3 data-i18n="terms4Title">4. Service Availability &amp; Updates</h3>
+                  <p data-i18n="terms4Body">
+                    We may update, refactor, or remove demo features at any time to improve performance, accessibility, or code quality. Continued use of this site after updates constitutes acceptance of the revised terms.
+                  </p>
+                </section>
+              </div>
+            </article>
+          </div>
         </div>
-
-        <section
-          class="legal-panel"
-          id="panel-privacy"
-          role="tabpanel"
-          aria-labelledby="tab-privacy"
-        >
-          <h2 class="legal-panel-title" data-i18n="privacyHeading">Privacy Policy</h2>
-          <p class="legal-updated" data-i18n="legalUpdated">Last updated: December 2026</p>
-
-          <div class="legal-article">
-            <div class="legal-block">
-              <h3 data-i18n="privacy1Title">1. Information We Collect</h3>
-              <p data-i18n="privacy1Body">
-                Bara Tech operates static client-side pages without user accounts or server-side tracking cookies. Any inquiry details entered in our contact form remain in your browser session unless you directly email our studio.
-              </p>
-            </div>
-            <div class="legal-block">
-              <h3 data-i18n="privacy2Title">2. Local Storage &amp; Preferences</h3>
-              <p data-i18n="privacy2Body">
-                We store your selected color theme (light or dark), preferred interface language (English or Arabic), E-Store layout mode, and shopping cart items locally in your browser via localStorage so your preferences persist across visits.
-              </p>
-            </div>
-            <div class="legal-block">
-              <h3 data-i18n="privacy3Title">3. Third-Party API Requests</h3>
-              <p data-i18n="privacy3Body">
-                Our E-Store page fetches public product catalog and category data directly from Fake Store API (fakestoreapi.com). No personal user profile or payment data is transmitted to external services.
-              </p>
-            </div>
-            <div class="legal-block">
-              <h3 data-i18n="privacy4Title">4. Your Choices &amp; Data Control</h3>
-              <p data-i18n="privacy4Body">
-                You may clear your saved theme, language, or cart data at any time through your browser settings or by using the Clear Cart control inside the E-Store cart dialog.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          class="legal-panel"
-          id="panel-terms"
-          role="tabpanel"
-          aria-labelledby="tab-terms"
-          hidden
-        >
-          <h2 class="legal-panel-title" data-i18n="termsHeading">Terms and Conditions</h2>
-          <p class="legal-updated" data-i18n="legalUpdated">Last updated: December 2026</p>
-
-          <div class="legal-article">
-            <div class="legal-block">
-              <h3 data-i18n="terms1Title">1. Acceptance of Terms</h3>
-              <p data-i18n="terms1Body">
-                By accessing the Bara Tech website and interactive E-Store demonstration, you agree to comply with these Terms and Conditions and applicable web standards.
-              </p>
-            </div>
-            <div class="legal-block">
-              <h3 data-i18n="terms2Title">2. Demonstration Storefront Scope</h3>
-              <p data-i18n="terms2Body">
-                Products, pricing, and descriptions displayed in the E-Store are retrieved from the public Fake Store API for demonstration purposes only. No real purchases, order fulfillment, or financial transactions take place on this site.
-              </p>
-            </div>
-            <div class="legal-block">
-              <h3 data-i18n="terms3Title">3. Intellectual Property</h3>
-              <p data-i18n="terms3Body">
-                All custom brand copy, layout designs, and client-side source code authored by Bara Tech remain the property of their respective creators unless explicitly licensed under an open-source repository notice.
-              </p>
-            </div>
-            <div class="legal-block">
-              <h3 data-i18n="terms4Title">4. Service Availability &amp; Updates</h3>
-              <p data-i18n="terms4Body">
-                Upcoming studio products marked as Coming Soon are under active development and may change prior to release. We reserve the right to update these terms as our platform evolves.
-              </p>
-            </div>
-          </div>
-        </section>
       </div>
     </section>
   </main>

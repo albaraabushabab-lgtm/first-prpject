@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bara Tech — Shared Utilities (Theme, Mobile Navigation, i18n Helpers)
+   Bara Tech - Shared Utilities (Theme, Mobile Navigation, i18n Helpers)
    ========================================================================== */
 
 (function () {
@@ -30,19 +30,15 @@
       document.documentElement.setAttribute("data-theme", savedTheme);
     }
 
-    const isStorePage = /(?:^|\/)store\.html$/i.test(window.location.pathname);
-    if (!isStorePage && getStorageItem(LANG_STORAGE_KEY) === "ar") {
-      document.documentElement.lang = "ar";
-      document.documentElement.dir = "rtl";
-    }
+    const savedLang = getSavedLang();
+    document.documentElement.lang = savedLang;
+    document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
   }
 
-  applyInitialRootPreferences();
-
   function getPreferredTheme() {
-    const saved = getStorageItem(THEME_STORAGE_KEY);
-    if (saved === "light" || saved === "dark") {
-      return saved;
+    const savedTheme = getStorageItem(THEME_STORAGE_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      return savedTheme;
     }
     return window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
@@ -50,54 +46,51 @@
   }
 
   function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
+    const safeTheme = theme === "dark" ? "dark" : "light";
+    const isDark = safeTheme === "dark";
 
-    const toggleBtn = document.getElementById("theme-toggle");
-    if (!toggleBtn) return;
+    document.documentElement.setAttribute("data-theme", safeTheme);
+    setStorageItem(THEME_STORAGE_KEY, safeTheme);
 
-    const isDark = theme === "dark";
-    toggleBtn.setAttribute("aria-pressed", String(isDark));
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+      themeToggleBtn.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode"
+      );
+    }
 
-    const sunIcon = toggleBtn.querySelector("[data-theme-icon='sun']");
-    const moonIcon = toggleBtn.querySelector("[data-theme-icon='moon']");
-    const label = toggleBtn.querySelector("[data-theme-label]");
+    const moonIcon = document.querySelector('[data-theme-icon="moon"]');
+    const sunIcon = document.querySelector('[data-theme-icon="sun"]');
+    if (moonIcon && sunIcon) {
+      moonIcon.hidden = isDark;
+      sunIcon.hidden = !isDark;
+    }
 
-    if (sunIcon) sunIcon.toggleAttribute("hidden", !isDark);
-    if (moonIcon) moonIcon.toggleAttribute("hidden", isDark);
-
+    const label = document.querySelector("[data-theme-label]");
     if (label) {
-      const lang = document.documentElement.lang === "ar" ? "ar" : "en";
-      label.textContent = isDark
-        ? lang === "ar"
-          ? "فاتح"
-          : "Light"
-        : lang === "ar"
-          ? "داكن"
-          : "Dark";
+      const lang = getSavedLang();
+      if (lang === "ar") {
+        label.textContent = isDark ? "فاتح" : "داكن";
+      } else {
+        label.textContent = isDark ? "Light" : "Dark";
+      }
     }
   }
 
   function initTheme() {
     applyTheme(getPreferredTheme());
 
-    const toggleBtn = document.getElementById("theme-toggle");
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
-        const current =
-          document.documentElement.getAttribute("data-theme") === "dark"
-            ? "dark"
-            : "light";
-        const next = current === "dark" ? "light" : "dark";
-        setStorageItem(THEME_STORAGE_KEY, next);
-        applyTheme(next);
-      });
-    }
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    if (!themeToggleBtn) return;
 
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    mediaQuery.addEventListener("change", (event) => {
-      if (!getStorageItem(THEME_STORAGE_KEY)) {
-        applyTheme(event.matches ? "dark" : "light");
-      }
+    themeToggleBtn.addEventListener("click", () => {
+      const currentTheme =
+        document.documentElement.getAttribute("data-theme") === "dark"
+          ? "dark"
+          : "light";
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
     });
   }
 
@@ -109,23 +102,38 @@
     function closeNav() {
       nav.classList.remove("is-open");
       toggleBtn.setAttribute("aria-expanded", "false");
+      toggleBtn.setAttribute("aria-label", "Open navigation menu");
+    }
+
+    function openNav() {
+      nav.classList.add("is-open");
+      toggleBtn.setAttribute("aria-expanded", "true");
+      toggleBtn.setAttribute("aria-label", "Close navigation menu");
     }
 
     toggleBtn.addEventListener("click", () => {
-      const isOpen = nav.classList.toggle("is-open");
-      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      const isOpen = nav.classList.contains("is-open");
+      if (isOpen) {
+        closeNav();
+      } else {
+        openNav();
+      }
     });
 
-    nav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) {
-        closeNav();
-      }
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeNav);
     });
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && nav.classList.contains("is-open")) {
         closeNav();
         toggleBtn.focus();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900 && nav.classList.contains("is-open")) {
+        closeNav();
       }
     });
 
@@ -154,22 +162,26 @@
       footerTagline:
         "Engineering reliable web platforms, developer tools, and digital commerce.",
       footerCopy: "© 2026 Bara Tech. All rights reserved.",
-      langToggleText: "العربية"
+      langToggleText: "العربية",
+      skipToContent: "Skip to main content",
+      langToggleAria: "Switch language to Arabic"
     },
     ar: {
-      brandName: "ستوديو نوفرا",
+      brandName: "Bara Tech",
       navHome: "الرئيسية",
       navServices: "الخدمات",
       navProjects: "المشاريع",
       navContact: "تواصل معنا",
       navStore: "المتجر",
-      navLegal: "السياسات",
+      navLegal: "الشؤون القانونية",
       navPrivacy: "سياسة الخصوصية",
       navTerms: "الشروط والأحكام",
       footerTagline:
-        "نبني منصات ويب موثوقة، وأدوات للمطورين، وحلول تجارة إلكترونية متكاملة.",
-      footerCopy: "© 2026 ستوديو نوفرا. جميع الحقوق محفوظة.",
-      langToggleText: "English"
+        "نبني منصات ويب موثوقة وأدوات للمطورين وحلول تجارة رقمية متكاملة.",
+      footerCopy: "© 2026 Bara Tech. جميع الحقوق محفوظة.",
+      langToggleText: "English",
+      skipToContent: "تخطي إلى المحتوى الرئيسي",
+      langToggleAria: "التبديل إلى اللغة الإنجليزية"
     }
   };
 
@@ -177,9 +189,16 @@
     return getStorageItem(LANG_STORAGE_KEY) === "ar" ? "ar" : "en";
   }
 
-  function applyPageLanguage(lang, pageTranslations) {
+  let pageTranslations = null;
+
+  function registerPageTranslations(translations) {
+    pageTranslations = translations || null;
+  }
+
+  function applyPageLanguage(lang, translations) {
     const safeLang = lang === "ar" ? "ar" : "en";
     const dir = safeLang === "ar" ? "rtl" : "ltr";
+    const pageT = translations || pageTranslations || null;
 
     document.documentElement.lang = safeLang;
     document.documentElement.dir = dir;
@@ -188,7 +207,7 @@
     const merged = Object.assign(
       {},
       COMMON_TRANSLATIONS[safeLang],
-      pageTranslations ? pageTranslations[safeLang] : {}
+      pageT ? pageT[safeLang] : {}
     );
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -212,6 +231,20 @@
       }
     });
 
+    document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-alt");
+      if (key && Object.prototype.hasOwnProperty.call(merged, key)) {
+        el.setAttribute("alt", merged[key]);
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-title");
+      if (key && Object.prototype.hasOwnProperty.call(merged, key)) {
+        el.setAttribute("title", merged[key]);
+      }
+    });
+
     const langBtn = document.getElementById("lang-toggle");
     if (langBtn) {
       langBtn.setAttribute("aria-pressed", String(safeLang === "ar"));
@@ -225,9 +258,24 @@
     applyTheme(currentTheme);
   }
 
+  function initLanguageToggle() {
+    const langBtn = document.getElementById("lang-toggle");
+    if (!langBtn || langBtn.dataset.langBound === "1") return;
+    langBtn.dataset.langBound = "1";
+    langBtn.addEventListener("click", () => {
+      const nextLang = getSavedLang() === "ar" ? "en" : "ar";
+      applyPageLanguage(nextLang, pageTranslations);
+      document.dispatchEvent(new CustomEvent("bara:languagechange", { detail: { lang: nextLang } }));
+    });
+  }
+
+  applyInitialRootPreferences();
+
   document.addEventListener("DOMContentLoaded", () => {
     initTheme();
     initMobileNav();
+    initLanguageToggle();
+    applyPageLanguage(getSavedLang(), pageTranslations);
   });
 
   window.BaraTechShared = {
@@ -235,6 +283,8 @@
     setStorageItem,
     getSavedLang,
     applyPageLanguage,
-    applyTheme
+    applyTheme,
+    registerPageTranslations,
+    initLanguageToggle
   };
 })();

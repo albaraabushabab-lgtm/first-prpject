@@ -10,7 +10,7 @@
   <script src="js/store.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
@@ -30,16 +30,28 @@
       <div class="header-actions">
         <button
           type="button"
+          class="btn-icon"
+          id="lang-toggle"
+          aria-pressed="false"
+          aria-label="Switch language to Arabic"
+          data-i18n-aria-label="langToggleAria"
+        >
+          <span data-i18n="langToggleText">العربية</span>
+        </button>
+
+        <button
+          type="button"
           class="btn-icon cart-trigger"
           id="cart-trigger"
           aria-label="Open shopping cart"
+          data-i18n-aria-label="cartOpenAria"
         >
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
           </svg>
-          <span class="header-action-label">Cart</span>
+          <span class="header-action-label" data-i18n="cartLabel">Cart</span>
           <span class="cart-count" id="cart-count" aria-live="polite">0</span>
         </button>
 
@@ -80,22 +92,22 @@
     <section class="store-hero" aria-labelledby="store-heading">
       <div class="container store-hero-inner">
         <div>
-          <span class="badge badge-accent">Live API Catalog</span>
-          <h1 class="store-title" id="store-heading">Bara Tech E-Store</h1>
-          <p class="store-subtitle">
+          <span class="badge badge-accent" data-i18n="storeBadge">Live API Catalog</span>
+          <h1 class="store-title" id="store-heading" data-i18n="storeTitle">Bara Tech E-Store</h1>
+          <p class="store-subtitle" data-i18n="storeSubtitle">
             Browse real catalog items fetched from Fake Store API with debounced search, category filters, price sorting, and a persistent shopping cart.
           </p>
         </div>
       </div>
     </section>
 
-    <section class="store-section" aria-label="Product catalog">
+    <section class="store-section" aria-label="Product catalog" data-i18n-aria-label="catalogAria">
       <div class="container">
         <!-- Toolbar: Search, Sort, View Toggle, Category Pills -->
         <div class="store-toolbar">
           <div class="store-controls-row">
             <div class="search-box">
-              <label for="search-input" class="sr-only">Search products by title</label>
+              <label for="search-input" class="sr-only" data-i18n="searchLabel">Search products by title</label>
               <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
@@ -105,17 +117,18 @@
                 id="search-input"
                 class="search-input"
                 placeholder="Search products..."
+                data-i18n-placeholder="searchPlaceholder"
                 autocomplete="off"
               >
             </div>
 
             <div class="toolbar-right">
               <div class="sort-group">
-                <label for="sort-select" class="sort-label">Sort:</label>
+                <label for="sort-select" class="sort-label" data-i18n="sortLabel">Sort:</label>
                 <select id="sort-select" class="sort-select">
-                  <option value="default">Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
+                  <option value="default" data-i18n="sortFeatured">Featured</option>
+                  <option value="price-asc" data-i18n="sortAsc">Price: Low to High</option>
+                  <option value="price-desc" data-i18n="sortDesc">Price: High to Low</option>
                 </select>
               </div>
 
@@ -133,7 +146,7 @@
                     <rect x="3" y="14" width="7" height="7"></rect>
                     <rect x="14" y="14" width="7" height="7"></rect>
                   </svg>
-                  <span>Grid</span>
+                  <span data-i18n="gridLabel">Grid</span>
                 </button>
                 <button
                   type="button"
@@ -145,17 +158,17 @@
                   <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
                   </svg>
-                  <span>List</span>
+                  <span data-i18n="listLabel">List</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="category-bar" id="category-bar" role="group" aria-label="Filter by category"></div>
+          <div class="category-bar" id="category-bar" role="group" aria-label="Filter by category" data-i18n-aria-label="filterByCategory"></div>
         </div>
 
         <div class="store-meta-bar">
-          <p id="results-summary" aria-live="polite">Loading products...</p>
+          <p id="results-summary" aria-live="polite" data-i18n="loadingProducts">Loading products...</p>
         </div>
 
         <!-- Product Catalog States & Grid -->
@@ -191,8 +204,8 @@
   <dialog id="cart-dialog" class="store-dialog" aria-labelledby="cart-dialog-title">
     <div class="dialog-shell">
       <div class="dialog-header">
-        <h2 class="dialog-title" id="cart-dialog-title">Shopping Cart</h2>
-        <button type="button" class="btn-icon" id="close-cart-dialog" aria-label="Close shopping cart">
+        <h2 class="dialog-title" id="cart-dialog-title" data-i18n="cartTitle">Shopping Cart</h2>
+        <button type="button" class="btn-icon" id="close-cart-dialog" aria-label="Close shopping cart" data-i18n-aria-label="cartCloseAria">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12"></path>
           </svg>
@@ -201,10 +214,10 @@
       <div class="dialog-body" id="cart-dialog-body"></div>
       <div class="dialog-footer" id="cart-dialog-footer">
         <div class="cart-total-wrap">
-          <span class="cart-total-label">Total:</span>
+          <span class="cart-total-label" data-i18n="cartTotalLabel">Total:</span>
           <span class="cart-total-value" id="cart-total-value">$0.00</span>
         </div>
-        <button type="button" class="btn btn-secondary" id="clear-cart-btn">Clear cart</button>
+        <button type="button" class="btn btn-secondary" id="clear-cart-btn" data-i18n="cartClear">Clear cart</button>
       </div>
     </div>
   </dialog>
